@@ -479,6 +479,19 @@ the auto values (channel, background, cutoff) from the image.
   5.2 side by side: without Raytracing + Fast GI (AO method) the 5.2
   viewport has no ambient occlusion and looks flat. Both are on again;
   viewport samples stay at 16, which was the real cost on the slow Mac.
+- **Viewport samples 16 -> 64 (beta 1.31.24, Nov 2026, branch
+  `claude/startup-64-samples`).** With 16 samples the EEVEE viewport stops
+  accumulating while AO and soft-shadow grain is still visible; Azusa hit
+  it the moment she added a light ("this noise never happened before").
+  Diffing the startup at 1.10 / 1.31.14 / 1.31.17 showed the *only*
+  remaining difference from the original was 512 -> 16 - the Raytracing
+  restore itself was right. 64 is the compromise (grain gone, 1/8 of the
+  original post-stop GPU work). For machines that still struggle, HP
+  Tools > Viewport has Light / Full buttons (`scene.hp_viewport_quality`,
+  `VIEWPORT_PRESETS` in `HEAVYPOLY_panel_tools.py`): Light = 16 samples +
+  Raytracing off, Full = 64 + Raytracing + Fast GI. Scene settings, saved
+  with the file, nothing resident. Headless-tested; the panel row itself
+  is unverified in the GUI.
 - **Old Releases.** `v1.2.1` on the Releases page still has the pre-extension
   layout. Delete it or mark it deprecated so nobody installs it by hand.
 - **UV workflow.** Unrelated to the add-on so far, but the reason several of

@@ -126,6 +126,9 @@ promoted the whole 1.31.12–1.31.17 beta line the same way from
 `claude/heavypoly-config-diagnosis-a81be8` (which had been fast-forwarded
 onto `claude/dead-ops-gp-depth-startup-lite`), so master is again the
 single source.
+Betas 1.31.18–1.31.19 were built from `claude/ctrl-b-boolean-pie-fix-1b28a6`
+and 1.31.20 from that branch plus `claude/object-mode-drag-box-select`
+(Object Mode drag = box select on Mac), both still unmerged.
 
 ### The `.git`-in-the-zip trap
 
@@ -169,6 +172,7 @@ Things that cost hours to work out. Please don't re-derive them.
 | GP operators missing | GPv3 (4.3) renamed `gpencil.*` to `grease_pencil.*`. There is no `_pick` variant of `select_linked` |
 | Sculpt brush buttons raising on every redraw | `paint.brush_select` is **gone in 5.2** (brush assets). `layout.operator()` returns `None` for an unknown idname, so the Properties panel's `draw()` raised each redraw. Use `brush.asset_activate` with `asset_library_type='ESSENTIALS'` and `relative_asset_identifier="brushes/essentials_brushes-mesh_sculpt.blend/Brush/<Name>"`; the names are the Essentials asset names (`Inflate/Deflate`, `Crease Polish`, `Flatten/Contrast`, `Fill/Deepen`), copied from Blender's own 5.2 keymap |
 | View pie greyed (numpad views, View Cam, Align), New Cam traceback | Not the add-on: the viewport's `region_3d.lock_rotation` — "Rotation" under N panel > View > View Lock, newly drawn in 5.2 right under "Camera to View", easy to flip by accident — fails every operator using `ED_operator_rv3d_user_region_poll` plus `camera_to_view`. New Cam now refuses with a readable error and the pie shows a lock hint |
+| Boolean cutter visible (and casting a shadow) in Rendered viewport | `hide_render` only covers the final render; the viewport engine still draws a WIRE object. The old `cycles_visibility.*` lines were commented out since 3.0 removed them. Beta 1.31.18 sets `Object.visible_camera/shadow/diffuse/glossy/transmission/volume_scatter = False` on every `_Cutter` (also retro-fixes old cutters on the next Ctrl+B boolean) | Beta 1.31.19: Toggle Cutters no longer tracebacks in a file without a Cutters collection, and the dead `vertex_colors.active_index` line (printed `Invalid loop byte attribute index 0` on every non-live boolean) is gone. Every other pie item was exercised headless on 5.2.2 and passed |
 | GP strokes drawn from the Selection pie came out as a chain of chopped blobs | `stroke_depth_order = '3D'` on a lumpy low-poly surface: every stroke fragment is depth-sorted against the mesh, so the parts that dip under it vanish. Blender's default `'2D'` draws the stroke whole (meshes still occlude the object). Azusa confirmed by flipping the object's Viewport Display > Stroke Depth Order; `Draw with GP` now leaves it at 2D and lifts the surface offset to 0.03 |
 | Hotkeys, pie slots and popup buttons that silently did nothing | Operators renamed or removed by 4.x–5.2: `mesh.loop_multi_select` → `select_edge_loop_multi` / `select_edge_ring_multi`; `time.*` → `anim.change_frame`, `anim.start/end_frame_set`, `action.view_all`; `scene.light_cache_bake/free` → `object.lightprobe_cache_bake/free(subset='ALL')`; `gpencil.layer_*` / `stroke_change_color` / `stroke_separate` → `grease_pencil.layer_*` / `stroke_material_set` / `separate(mode='SELECTED')`; `object.gpencil_add` → `grease_pencil_add`; `preferences.keyconfig_restore` → `keymap.restore_to_default()` per user keymap. `mesh.duplicate_extrude` and `object.hide_viewport` never existed in 4.x/5.x and were removed (the Uber popup slot now holds Duplicate) |
 
@@ -196,6 +200,15 @@ duplicate workspaces. `register()` now clears `addon_keymaps` first.
 but does not call `unregister()`, so re-enabling fails with "already registered
 as a subclass". `register()` now calls `unregister()` on its own exception.
 
+**One `bl_idname` in two modules kicks out the first.** `HP_OT_set_origin_to_bottom`
+(`object.origin_set_to_bottom`) was defined identically in both
+`HEAVYPOLY_pie_specials.py` and `HEAVYPOLY_pie_extra.py`. Blender logs
+`has been registered before, unregistering previous` and keeps the later one,
+so `pie_specials.unregister()` failed with `missing bl_rna` on every quit and
+reload. Fixed on `claude/object-mode-drag-box-select` (Nov 2026) by deleting
+the copy in `pie_extra`; its menu still calls the operator by idname. Before
+adding an operator, grep the idname across the repo.
+
 **An in-place extension update can leave a half-registered state.** After
 updating 1.27→1.28 the preferences section vanished and Ctrl+Space went
 dead; the code was fine — a restart fixed everything. The update reloads
@@ -221,6 +234,7 @@ Found and fixed so far:
 | `Shift+X` (Object Mode) | `object.delete` (the delete-globally copy) | Delete confirmation dialog instead of the symmetry pie — in Object Mode only, since the pie lives in the later-checked 3D View keymap. `disable_default_kmi` missed it twice over: it stops at the first `object.delete` match and never touches `keyconfigs.user`. Fixed by `disable_stock_delete()` (both keyconfigs, both X variants), same recipe as Tab |
 | `Ctrl+Space` (Screen) | `screen.screen_full_area` | Area maximized in every editor except the 3D View (where our select pie wins, region keymaps come first). Azusa asked for it off. `disable_stock_maximize()`, plain Ctrl+Space only; Maximize stays in the Areas pie |
 | `Alt+H` (Object Mode) | *missing* `object.hide_view_clear` | Not a conflict: on Azusa's 5.2 install the stock Object Mode Alt+H entry is simply absent from Key-Binding search (present in older versions); menu item and a hand-assigned Alt+H work. HEAVYPOLY now binds it itself (1.31.9). Cause of the disappearance unknown. HEAVYPOLY's Ctrl+Shift+H in Object Mode also didn't fire for her — unexplained, check if Alt+H from the add-on keyconfig fails the same way |
+| `LMB drag` (Object Mode, on Azusa's Mac) | `transform.translate` | Drag moved the object instead of box-selecting (Nov 2026). The disable went through `disable_specific_kmi` (default keyconfig only, idname match, one retry) - the recipe that already missed for Tab and Shift+X. Beta 1.31.20: `disable_stock_drag_translate()` (the GP recipe, by key, both keyconfigs) now covers Object Mode / Curve / Curves / Pose / GP Edit Mode; the console prints one `disabled transform.translate on LMB drag` line per keymap it switched off |
 | `V` (Sculpt) | `brush.asset_activate` (Draw brush) | Sculpt keymap is checked before 3D View, so V picked the Draw brush instead of the View pie. The old `paint.brush_select` disable matched nothing on 5.2. `disable_stock_sculpt_v()` matches plain V by key in both keyconfigs, same recipe as Tab |
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
@@ -306,8 +320,10 @@ English so that tutorials and error messages are searchable.
 
 ## Open work
 
-- **macOS verification.** Nothing here has been tested on a Mac yet. Most
-  students are on macOS and historically that is where HEAVYPOLY broke.
+- **macOS verification.** Until Nov 2026 nothing here had been tested on a
+  Mac. Now partly possible from Claude Code on Azusa's Mac (see *Running
+  Blender on Azusa's Mac*). Most students are on macOS and historically
+  that is where HEAVYPOLY broke.
 - **macOS keymap adaptation.** Cmd (`oskey`) instead of Ctrl where it makes
   sense. Blanket replacement is unsafe — `Ctrl+S` and friends would collide.
   Needs a list of the chords that actually hurt on a Mac. **On hold by
@@ -465,8 +481,18 @@ the auto values (channel, background, cutoff) from the image.
 
 ## Working style that has been effective
 
-Blender cannot be run from the assistant side, so **every fix is a hypothesis
-until Azusa confirms it**. What has worked:
+**Blender CAN be run headless from the assistant side** (found October 2026):
+a portable 5.2.2 lives at `C:\Users\Azusa\Downloads\blender-5.2.2-windows-x64\blender-5.2.2-windows-x64\blender.exe`.
+`blender -b --factory-startup --python HEAVYPOLY_pie_boolean.py --python
+<test>.py` registers one module (its `__main__` guard calls `register()`) and
+lets a test script drive the operators on real data - that is how the whole
+Boolean pie was verified for 1.31.19 (21 cases). Use it for anything that
+doesn't need a window: API existence (`get_rna_type()`, `hasattr` on RNA
+structs), operator logic, startup-file edits. Invoke-only operators need an
+`execute` shim in the test. Anything visual (viewport shading, pies, keymaps
+firing) is still **a hypothesis until Azusa confirms it**. Since Nov 2026 the
+same is possible on Azusa's Mac, GUI included - see *Running Blender on
+Azusa's Mac* below. What has worked:
 
 1. State the suspected cause explicitly before changing anything.
 2. Prefer changes that report what they did — the symmetry operator prints
@@ -475,6 +501,31 @@ until Azusa confirms it**. What has worked:
 3. Ask for the system console output. `HP_Check.py` exists for the same reason.
 4. Failing loudly beats failing silently. Guarded lookups print a `[HEAVYPOLY]`
    line rather than swallowing the error.
+
+### Running Blender on Azusa's Mac (Nov 2026)
+
+- The Blender she uses is `/Applications/Blender 5.2.app` (5.2.0 LTS), a
+  **portable** install: config and extensions live in
+  `Contents/Resources/portable/{config,extensions}`, not in
+  `~/Library/Application Support/Blender/5.2`. HEAVYPOLY is at
+  `portable/extensions/azuubanana_github_io/heavypoly`. `/Applications/Blender.app`
+  is 4.3.2 and `Blender 3.app` is a second 5.2 without HEAVYPOLY - don't
+  point her at those.
+- `Blender -b` (headless) does **not** build the Python keymap preset, so
+  keymap dumps there come back empty and the `disable_*` helpers print
+  `keymap ... not found`. It is fine for `HP_Check.py` and register errors.
+- To read the live keymaps: start the GUI binary with `--python script.py`,
+  do the work in `bpy.app.timers.register(fn, first_interval=4.0)`, set
+  `bpy.context.preferences.use_preferences_save = False` and `os._exit(0)`
+  so nothing is written back. The window flashes for a few seconds.
+- Her prefs (checked with 1.31.17) had Object Mode `transform.translate` on
+  LMB drag **inactive in `keyconfigs['Blender']` but active in
+  `keyconfigs.user`** - the Object Mode keymap was already user-modified, so
+  the default-keyconfig disable never propagated. That is the general
+  mechanism behind every "the disable didn't take" entry above.
+- The lock warning `locking .../azuubanana_github_io failed: Operation not
+  permitted` appeared when Blender was launched from the assistant's
+  sandbox; confirm it in her own Terminal before treating it as a bug.
 
 For feature requests Azusa prefers: list the interpretations, offer options with
 a recommendation and the trade-offs, ask the open questions, then implement once

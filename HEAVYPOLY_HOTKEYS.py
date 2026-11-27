@@ -310,6 +310,18 @@ GP_SCULPT_KEYMAPS = (
     "Grease Pencil Sculpt Mode",
     "Grease Pencil Stroke Sculpt Mode",
 )
+
+# Mode keymaps where Blender puts transform.translate on a plain LMB
+# click-drag (from _template_items_transform_actions). Mode keymaps are
+# checked before the generic 3D View keymap that holds HEAVYPOLY's
+# view3d.select_box, so any of these left active swallows the drag and
+# moves the selection instead of box-selecting.
+DRAG_TRANSLATE_KEYMAPS = (
+    "Object Mode",
+    "Curve",
+    "Curves",
+    "Pose",
+) + GP_EDIT_KEYMAPS
 # Modes that object.transfer_mode can hop between.
 TRANSFER_MODE_KEYMAPS = (
     "Sculpt",
@@ -696,26 +708,34 @@ def disable_stock_sculpt_v(retries=10):
 
 
 
-def disable_stock_gp_drag(retries=10):
-    """Switch off Blender's drag-to-move in the Grease Pencil edit keymap.
+def disable_stock_drag_translate(retries=10, keymaps=None):
+    """Switch off Blender's drag-to-move in every mode keymap that has it.
 
-    Azusa's call (Oct 2026): dragging in GP Edit Mode should box-select,
-    like it does on meshes. The stock "Grease Pencil Edit Mode" keymap
-    carries transform.translate on a plain LMB click-drag (from
-    _template_items_transform_actions), and mode keymaps are checked
-    before the generic 3D View one, so it swallowed the drag before
-    HEAVYPOLY's view3d.select_box binding could see it - whatever tool
-    was highlighted in the toolbar. Object Mode / Curve / Curves / Pose
-    already get the same treatment. Same recipe as disable_stock_tab():
-    match by key in both keyconfigs, skip our own items, print what was
-    switched off, and retry briefly in case the keymap is not built yet.
+    Azusa's call: dragging in the 3D View box-selects, whatever tool is
+    highlighted in the toolbar. The stock Object Mode / Curve / Curves /
+    Pose / Grease Pencil Edit Mode keymaps carry transform.translate on a
+    plain LMB click-drag (from _template_items_transform_actions), and mode
+    keymaps are checked before the generic 3D View one, so each of them
+    swallowed the drag before HEAVYPOLY's view3d.select_box could see it.
+
+    Until 1.31.20 only the GP keymaps got this treatment; Object Mode,
+    Curve and Curves went through disable_specific_kmi (default keyconfig
+    only, matched by operator name, one retry), which is the recipe that
+    already silently missed for Tab and Shift+X - and on Azusa's Mac
+    (Nov 2026) a drag in Object Mode moved the object. Same recipe as
+    disable_stock_tab(): match by key in both keyconfigs, skip our own
+    items, print what was switched off, and retry briefly per keymap in
+    case it is not built yet.
     """
     wm = bpy.context.window_manager
-    found = False
-    for kc in (wm.keyconfigs.get('Blender'), wm.keyconfigs.user):
-        if kc is None:
-            continue
-        for km_name in GP_EDIT_KEYMAPS:
+    if keymaps is None:
+        keymaps = DRAG_TRANSLATE_KEYMAPS
+    missing = []
+    for km_name in keymaps:
+        found = False
+        for kc in (wm.keyconfigs.get('Blender'), wm.keyconfigs.user):
+            if kc is None:
+                continue
             km = kc.keymaps.get(km_name)
             if km is None:
                 continue
@@ -729,12 +749,20 @@ def disable_stock_gp_drag(retries=10):
                         kmi.active = False
                         print("[HEAVYPOLY] disabled %s on LMB drag (%s / %s)"
                               % (kmi.idname, kc.name, km.name))
-    if not found:
+        if not found:
+            missing.append(km_name)
+    if missing:
         if retries > 0:
-            bpy.app.timers.register(lambda: disable_stock_gp_drag(retries - 1),
-                                    first_interval=0.2)
+            bpy.app.timers.register(
+                lambda: disable_stock_drag_translate(retries - 1, tuple(missing)),
+                first_interval=0.2)
         else:
-            print("[HEAVYPOLY] no stock LMB drag entry found in GP Edit Mode")
+            # The GP keymap has two spellings and only one exists; the rest
+            # really should be there, so say which ones were not.
+            absent = [n for n in missing if n not in GP_EDIT_KEYMAPS]
+            if absent:
+                print("[HEAVYPOLY] no stock LMB drag transform.translate found in: %s"
+                      % ", ".join(absent))
 
 
 def get_active_kmi(space: str, **kwargs) -> bpy.types.KeyMapItem:
@@ -810,7 +838,11 @@ def register():
     _record_new_items(kc, before)
     print("[HEAVYPOLY] registered %d keymap items" % len(addon_keymaps))
     disable_default_kmi('Object Mode', 'transform.resize')
-    disable_specific_kmi('Object Mode', 'transform.translate','LEFTMOUSE','CLICK_DRAG',False,False,False)
+    # Stock LMB drag = transform.translate in Object Mode / Curve / Curves /
+    # Pose / GP Edit Mode hid our box select (mode keymaps are checked before
+    # the 3D View keymap). Both keyconfigs, matched by key - the old
+    # default-keyconfig-only disable did not take on Azusa's Mac.
+    disable_stock_drag_translate()
     # Stock delete sits on both X and Shift+X in Object Mode; the Shift+X
     # copy shadowed the symmetry pie (Object Mode is checked before the
     # 3D View keymap). Covers both keyconfigs, unlike disable_default_kmi.
@@ -819,9 +851,6 @@ def register():
     disable_stock_maximize()
     disable_default_kmi('Object Mode', 'screen.animation_play')
 
-    disable_specific_kmi('Curve', 'transform.translate','LEFTMOUSE','CLICK_DRAG',False,False,False)
-    disable_specific_kmi('Curves', 'transform.translate','LEFTMOUSE','CLICK_DRAG',False,False,False)
-    disable_specific_kmi('Curves', 'transform.translate','LEFTMOUSE','CLICK_DRAG',False,False,False)
     disable_specific_kmi('Grease Pencil Edit Mode', 'wm.call_menu','X','PRESS',False,False,False)
 
     disable_default_kmi('Window', 'screen.animation_play')
@@ -864,8 +893,6 @@ def register():
     disable_specific_kmi('Sculpt', 'paint.brush_select','V','PRESS',False,False,False)
     disable_specific_kmi('Sculpt', 'brush.asset_activate','V','PRESS',False,False,False)
     disable_stock_sculpt_v()
-    # GP Edit Mode: stock LMB drag = transform.translate hid our box select.
-    disable_stock_gp_drag()
     # V is HEAVYPOLY's view pie (3D View keymap), but in Edit Mode Blender's
     # stock Rip (mesh.rip_move) sits on plain V in the Mesh keymap, which is
     # checked first - so V ripped instead of opening the pie (and in face
@@ -880,13 +907,6 @@ def register():
     
     
     deactivate_kmi("3D View Tool: Move",
-                   idname="transform.translate",
-                   type='LEFTMOUSE',
-                   value='CLICK_DRAG',
-                   shift=False,
-                   ctrl=False,
-                   alt=False)
-    deactivate_kmi("Pose",
                    idname="transform.translate",
                    type='LEFTMOUSE',
                    value='CLICK_DRAG',

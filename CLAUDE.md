@@ -133,9 +133,12 @@ and 1.31.20–1.31.21 from that branch plus `claude/object-mode-drag-box-select`
 beta 1.31.21 on her Mac) promoted both via `release/1.31.21` - built on her
 Mac, zip compared file by file against the approved beta - so master is the
 single source again.
-Beta 1.31.22 (2026-11-27) is built from `claude/view-inertia-beta`
-(viewport rotate inertia, off by default) - that branch is the source to
-integrate for the next beta and to merge at promotion.
+Beta 1.31.22 (2026-11-27) carried a viewport-rotate-inertia prototype
+(`HEAVYPOLY_view_inertia.py`, off by default) from a branch Azusa then
+asked to delete: it showed no visible effect for her, and raising
+Preferences > Navigation > Orbit Sensitivity to 1 degree (her own setting,
+deliberately not a HEAVYPOLY default) fixed the pen orbit feel instead.
+Beta 1.31.23 is master rebuilt, so the beta channel is master again.
 
 ### The `.git`-in-the-zip trap
 

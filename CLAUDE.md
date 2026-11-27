@@ -133,6 +133,9 @@ and 1.31.20–1.31.21 from that branch plus `claude/object-mode-drag-box-select`
 beta 1.31.21 on her Mac) promoted both via `release/1.31.21` - built on her
 Mac, zip compared file by file against the approved beta - so master is the
 single source again.
+Beta 1.31.22 (2026-11-27) is built from `claude/view-inertia-beta`
+(viewport rotate inertia, off by default) - that branch is the source to
+integrate for the next beta and to merge at promotion.
 
 ### The `.git`-in-the-zip trap
 

@@ -126,6 +126,9 @@ promoted the whole 1.31.12–1.31.17 beta line the same way from
 `claude/heavypoly-config-diagnosis-a81be8` (which had been fast-forwarded
 onto `claude/dead-ops-gp-depth-startup-lite`), so master is again the
 single source.
+Betas 1.31.18–1.31.19 were built from `claude/ctrl-b-boolean-pie-fix-1b28a6`
+and 1.31.20 from that branch plus `claude/object-mode-drag-box-select`
+(Object Mode drag = box select on Mac), both still unmerged.
 
 ### The `.git`-in-the-zip trap
 
@@ -221,6 +224,7 @@ Found and fixed so far:
 | `Shift+X` (Object Mode) | `object.delete` (the delete-globally copy) | Delete confirmation dialog instead of the symmetry pie — in Object Mode only, since the pie lives in the later-checked 3D View keymap. `disable_default_kmi` missed it twice over: it stops at the first `object.delete` match and never touches `keyconfigs.user`. Fixed by `disable_stock_delete()` (both keyconfigs, both X variants), same recipe as Tab |
 | `Ctrl+Space` (Screen) | `screen.screen_full_area` | Area maximized in every editor except the 3D View (where our select pie wins, region keymaps come first). Azusa asked for it off. `disable_stock_maximize()`, plain Ctrl+Space only; Maximize stays in the Areas pie |
 | `Alt+H` (Object Mode) | *missing* `object.hide_view_clear` | Not a conflict: on Azusa's 5.2 install the stock Object Mode Alt+H entry is simply absent from Key-Binding search (present in older versions); menu item and a hand-assigned Alt+H work. HEAVYPOLY now binds it itself (1.31.9). Cause of the disappearance unknown. HEAVYPOLY's Ctrl+Shift+H in Object Mode also didn't fire for her — unexplained, check if Alt+H from the add-on keyconfig fails the same way |
+| `LMB drag` (Object Mode, on Azusa's Mac) | `transform.translate` | Drag moved the object instead of box-selecting (Nov 2026). The disable went through `disable_specific_kmi` (default keyconfig only, idname match, one retry) - the recipe that already missed for Tab and Shift+X. Beta 1.31.20: `disable_stock_drag_translate()` (the GP recipe, by key, both keyconfigs) now covers Object Mode / Curve / Curves / Pose / GP Edit Mode; the console prints one `disabled transform.translate on LMB drag` line per keymap it switched off |
 | `V` (Sculpt) | `brush.asset_activate` (Draw brush) | Sculpt keymap is checked before 3D View, so V picked the Draw brush instead of the View pie. The old `paint.brush_select` disable matched nothing on 5.2. `disable_stock_sculpt_v()` matches plain V by key in both keyconfigs, same recipe as Tab |
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.

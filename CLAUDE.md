@@ -127,8 +127,10 @@ promoted the whole 1.31.12–1.31.17 beta line the same way from
 onto `claude/dead-ops-gp-depth-startup-lite`), so master is again the
 single source.
 Betas 1.31.18–1.31.19 were built from `claude/ctrl-b-boolean-pie-fix-1b28a6`
-and 1.31.20 from that branch plus `claude/object-mode-drag-box-select`
-(Object Mode drag = box select on Mac), both still unmerged.
+and 1.31.20–1.31.21 from that branch plus `claude/object-mode-drag-box-select`
+(Object Mode drag = box select on Mac; 1.31.21 also drops the duplicate
+`object.origin_set_to_bottom`), both still unmerged. 1.31.21 was built on
+Azusa's Mac from a local `beta/1.31.21-integration` branch.
 
 ### The `.git`-in-the-zip trap
 

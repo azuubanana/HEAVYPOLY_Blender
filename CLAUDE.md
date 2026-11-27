@@ -199,6 +199,15 @@ duplicate workspaces. `register()` now clears `addon_keymaps` first.
 but does not call `unregister()`, so re-enabling fails with "already registered
 as a subclass". `register()` now calls `unregister()` on its own exception.
 
+**One `bl_idname` in two modules kicks out the first.** `HP_OT_set_origin_to_bottom`
+(`object.origin_set_to_bottom`) was defined identically in both
+`HEAVYPOLY_pie_specials.py` and `HEAVYPOLY_pie_extra.py`. Blender logs
+`has been registered before, unregistering previous` and keeps the later one,
+so `pie_specials.unregister()` failed with `missing bl_rna` on every quit and
+reload. Fixed on `claude/object-mode-drag-box-select` (Nov 2026) by deleting
+the copy in `pie_extra`; its menu still calls the operator by idname. Before
+adding an operator, grep the idname across the repo.
+
 **An in-place extension update can leave a half-registered state.** After
 updating 1.27→1.28 the preferences section vanished and Ctrl+Space went
 dead; the code was fine — a restart fixed everything. The update reloads
@@ -310,8 +319,10 @@ English so that tutorials and error messages are searchable.
 
 ## Open work
 
-- **macOS verification.** Nothing here has been tested on a Mac yet. Most
-  students are on macOS and historically that is where HEAVYPOLY broke.
+- **macOS verification.** Until Nov 2026 nothing here had been tested on a
+  Mac. Now partly possible from Claude Code on Azusa's Mac (see *Running
+  Blender on Azusa's Mac*). Most students are on macOS and historically
+  that is where HEAVYPOLY broke.
 - **macOS keymap adaptation.** Cmd (`oskey`) instead of Ctrl where it makes
   sense. Blanket replacement is unsafe — `Ctrl+S` and friends would collide.
   Needs a list of the chords that actually hurt on a Mac. **On hold by
@@ -469,8 +480,11 @@ the auto values (channel, background, cutoff) from the image.
 
 ## Working style that has been effective
 
-Blender cannot be run from the assistant side, so **every fix is a hypothesis
-until Azusa confirms it**. What has worked:
+Blender could not be run from the assistant side until Nov 2026, so **every
+fix is a hypothesis until Azusa confirms it**. Since then, Claude Code on
+Azusa's Mac can read the real state (see *Running Blender on Azusa's Mac*
+below), but UI behaviour such as "does a drag box-select" is still hers to
+confirm. What has worked:
 
 1. State the suspected cause explicitly before changing anything.
 2. Prefer changes that report what they did — the symmetry operator prints
@@ -479,6 +493,31 @@ until Azusa confirms it**. What has worked:
 3. Ask for the system console output. `HP_Check.py` exists for the same reason.
 4. Failing loudly beats failing silently. Guarded lookups print a `[HEAVYPOLY]`
    line rather than swallowing the error.
+
+### Running Blender on Azusa's Mac (Nov 2026)
+
+- The Blender she uses is `/Applications/Blender 5.2.app` (5.2.0 LTS), a
+  **portable** install: config and extensions live in
+  `Contents/Resources/portable/{config,extensions}`, not in
+  `~/Library/Application Support/Blender/5.2`. HEAVYPOLY is at
+  `portable/extensions/azuubanana_github_io/heavypoly`. `/Applications/Blender.app`
+  is 4.3.2 and `Blender 3.app` is a second 5.2 without HEAVYPOLY - don't
+  point her at those.
+- `Blender -b` (headless) does **not** build the Python keymap preset, so
+  keymap dumps there come back empty and the `disable_*` helpers print
+  `keymap ... not found`. It is fine for `HP_Check.py` and register errors.
+- To read the live keymaps: start the GUI binary with `--python script.py`,
+  do the work in `bpy.app.timers.register(fn, first_interval=4.0)`, set
+  `bpy.context.preferences.use_preferences_save = False` and `os._exit(0)`
+  so nothing is written back. The window flashes for a few seconds.
+- Her prefs (checked with 1.31.17) had Object Mode `transform.translate` on
+  LMB drag **inactive in `keyconfigs['Blender']` but active in
+  `keyconfigs.user`** - the Object Mode keymap was already user-modified, so
+  the default-keyconfig disable never propagated. That is the general
+  mechanism behind every "the disable didn't take" entry above.
+- The lock warning `locking .../azuubanana_github_io failed: Operation not
+  permitted` appeared when Blender was launched from the assistant's
+  sandbox; confirm it in her own Terminal before treating it as a bug.
 
 For feature requests Azusa prefers: list the interpretations, offer options with
 a recommendation and the trade-offs, ask the open questions, then implement once

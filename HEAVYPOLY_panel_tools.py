@@ -14,60 +14,6 @@ tried out — see HEAVYPOLY_setup.py.
 """
 
 import bpy
-from bpy.props import EnumProperty
-
-
-# The two EEVEE viewport presets. FULL is what HP_Startup.blend ships
-# (Raytracing + Fast GI for ambient occlusion, 64 viewport samples so the
-# grain converges); LIGHT is the October 2026 rescue for a MacBook that
-# could not keep up - 16 samples and no raytracing. Scene settings, so the
-# choice is saved with the file and nothing runs in the background.
-VIEWPORT_PRESETS = {
-    'LIGHT': {"taa_samples": 16, "use_raytracing": False},
-    'FULL': {"taa_samples": 64, "use_raytracing": True, "use_fast_gi": True},
-}
-
-
-class HP_OT_viewport_quality(bpy.types.Operator):
-    """Switch the EEVEE viewport between the full HEAVYPOLY look and a light one for machines that struggle"""
-    bl_idname = "scene.hp_viewport_quality"
-    bl_label = "Viewport Quality"
-    bl_options = {'REGISTER', 'UNDO'}
-
-    mode: EnumProperty(
-        name="Mode",
-        items=(
-            ('LIGHT', "Light",
-             "Viewport samples 16, Raytracing off - for slow machines"),
-            ('FULL', "Full",
-             "Viewport samples 64, Raytracing and Fast GI on - the default look"),
-        ),
-        default='FULL',
-    )
-
-    def execute(self, context):
-        eevee = context.scene.eevee
-        for attr, value in VIEWPORT_PRESETS[self.mode].items():
-            try:
-                setattr(eevee, attr, value)
-            except Exception as e:
-                print("[HEAVYPOLY] could not set scene.eevee.%s: %r" % (attr, e))
-        self.report({'INFO'}, "Viewport: %s (samples %d, raytracing %s)"
-                    % (self.mode.title(), eevee.taa_samples,
-                       "on" if eevee.use_raytracing else "off"))
-        for area in context.screen.areas:
-            if area.type == 'VIEW_3D':
-                area.tag_redraw()
-        return {'FINISHED'}
-
-
-def viewport_preset(scene):
-    """Which preset the scene currently matches, or None if neither."""
-    eevee = scene.eevee
-    for name, values in VIEWPORT_PRESETS.items():
-        if all(getattr(eevee, attr, None) == value for attr, value in values.items()):
-            return name
-    return None
 
 
 class HP_PT_tools(bpy.types.Panel):
@@ -108,17 +54,6 @@ class HP_PT_tools(bpy.types.Panel):
         layout.separator()
         column = layout.column(align=True)
         column.scale_y = 1.5
-        column.label(text="Viewport", icon='RESTRICT_RENDER_OFF')
-        current = viewport_preset(context.scene)
-        row = column.row(align=True)
-        row.operator("scene.hp_viewport_quality", text="Light",
-                     depress=(current == 'LIGHT')).mode = 'LIGHT'
-        row.operator("scene.hp_viewport_quality", text="Full",
-                     depress=(current == 'FULL')).mode = 'FULL'
-
-        layout.separator()
-        column = layout.column(align=True)
-        column.scale_y = 1.5
         column.label(text="Support", icon='QUESTION')
         column.operator("hp.copy_diagnostic",
                         text="Copy Diagnostic Report", icon='COPYDOWN')
@@ -149,7 +84,6 @@ class HP_PT_tools(bpy.types.Panel):
 
 
 classes = (
-    HP_OT_viewport_quality,
     HP_PT_tools,
 )
 register, unregister = bpy.utils.register_classes_factory(classes)

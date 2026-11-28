@@ -139,9 +139,11 @@ asked to delete: it showed no visible effect for her, and raising
 Preferences > Navigation > Orbit Sensitivity to 1 degree (her own setting,
 deliberately not a HEAVYPOLY default) fixed the pen orbit feel instead.
 Beta 1.31.23 is master rebuilt, so the beta channel is master again.
-Beta 1.31.24 (2026-11-28) is built from `claude/startup-64-samples`
-(startup viewport samples 64, HP Tools Light/Full viewport buttons) - the
-source to integrate for the next beta and to merge at promotion.
+Betas 1.31.24-1.31.25 (2026-11-28) are built from
+`claude/startup-64-samples` (startup viewport samples 16 -> 64; 1.31.24 also
+had HP Tools Light/Full viewport buttons, dropped again in 1.31.25 at
+Azusa's request). That branch, now the startup file only, is the source to
+integrate for the next beta and to merge at promotion.
 
 ### The `.git`-in-the-zip trap
 

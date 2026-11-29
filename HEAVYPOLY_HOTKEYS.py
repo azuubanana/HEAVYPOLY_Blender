@@ -708,6 +708,46 @@ def disable_stock_sculpt_v(retries=10):
 
 
 
+def disable_stock_object_scale(retries=10):
+    """Switch off Blender's plain S (transform.resize) in Object Mode.
+
+    S in the 3D View is HEAVYPOLY's view3d.smart_scale: scale, then bake
+    the result into the mesh so the object reads 1.0 again. The stock
+    Object Mode keymap has transform.resize on the same key and is checked
+    before the 3D View keymap, so when that entry is live the plain scale
+    wins and nothing is applied - which is what Azusa saw on her Mac
+    (Nov 2026). The disable used to go through disable_default_kmi
+    (default keyconfig only, first idname match), the recipe that already
+    missed for Tab, Shift+X and LMB drag. Same fix: match by key in both
+    keyconfigs, skip our own items, print what was switched off. Alt+S
+    (Clear Scale) and Shift+S are left alone.
+    """
+    wm = bpy.context.window_manager
+    found = False
+    for kc in (wm.keyconfigs.get('Blender'), wm.keyconfigs.user):
+        if kc is None:
+            continue
+        km = kc.keymaps.get('Object Mode')
+        if km is None:
+            continue
+        for kmi in km.keymap_items:
+            if (kmi.type == 'S' and kmi.value == 'PRESS'
+                    and not kmi.shift and not kmi.ctrl and not kmi.alt
+                    and not kmi.oskey
+                    and kmi.idname == 'transform.resize'):
+                found = True
+                if kmi.active:
+                    kmi.active = False
+                    print("[HEAVYPOLY] disabled %s on S (%s / %s)"
+                          % (kmi.idname, kc.name, km.name))
+    if not found:
+        if retries > 0:
+            bpy.app.timers.register(lambda: disable_stock_object_scale(retries - 1),
+                                    first_interval=0.2)
+        else:
+            print("[HEAVYPOLY] no stock transform.resize on S found in Object Mode")
+
+
 def disable_stock_drag_translate(retries=10, keymaps=None):
     """Switch off Blender's drag-to-move in every mode keymap that has it.
 
@@ -837,7 +877,10 @@ def register():
 
     _record_new_items(kc, before)
     print("[HEAVYPOLY] registered %d keymap items" % len(addon_keymaps))
-    disable_default_kmi('Object Mode', 'transform.resize')
+    # S is our smart_scale (3D View keymap); the stock Object Mode resize on
+    # the same key is checked first and skips the auto-apply. Both
+    # keyconfigs, matched by key - see disable_stock_object_scale().
+    disable_stock_object_scale()
     # Stock LMB drag = transform.translate in Object Mode / Curve / Curves /
     # Pose / GP Edit Mode hid our box select (mode keymaps are checked before
     # the 3D View keymap). Both keyconfigs, matched by key - the old

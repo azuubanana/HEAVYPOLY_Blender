@@ -145,6 +145,16 @@ had HP Tools Light/Full viewport buttons, dropped again in 1.31.25 at
 Azusa's request). That branch, now the startup file only, is the source to
 integrate for the next beta and to merge at promotion.
 
+Beta 1.31.26 = `claude/startup-64-samples` + `claude/object-mode-s-smart-scale`
+(checked by diffing the zip). Beta 1.31.27 (2026-12-18) adds
+`claude/save-alert-duplication-559e88`: the Save Reminder no longer stacks a
+new popup every interval while the previous one is still open (Azusa came
+back from a meal to ~10 of them) - `_save_state["open"]` is set in `invoke`,
+cleared in `execute`/`cancel`/save/load, and the interval restarts when the
+popup is answered. Built from local `beta/1.31.27-integration`; all three
+branches are the source to integrate for the next beta and at promotion.
+Unverified in the GUI: that Esc on the dialog reaches `cancel()`.
+
 ### The `.git`-in-the-zip trap
 
 `build_release.py` excludes a `.git` *directory*. In a normal clone that's

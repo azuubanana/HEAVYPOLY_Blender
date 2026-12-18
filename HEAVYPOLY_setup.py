@@ -369,25 +369,32 @@ def _install_startup_file(report=None):
 # ---------------------------------------------------------------- reminders
 
 
-_save_state = {"last_save": 0.0, "last_nag": 0.0}
+# "open" is True while a reminder popup is on screen, so a second one is
+# never stacked on top of it (ten minutes away used to mean ten popups).
+_save_state = {"last_save": 0.0, "last_nag": 0.0, "open": False}
 
 
 @persistent
 def _hp_on_save(*_args):
     _save_state["last_save"] = time.time()
     _save_state["last_nag"] = 0.0
+    _save_state["open"] = False
 
 
 @persistent
 def _hp_on_load(*_args):
     _save_state["last_save"] = time.time()
     _save_state["last_nag"] = 0.0
+    _save_state["open"] = False
 
 
 def _save_reminder_tick():
     """Nag about unsaved work. Checks every half minute, forever."""
     prefs = _prefs()
     if prefs is None or not prefs.save_reminder or not bpy.data.is_dirty:
+        return 30.0
+    if _save_state["open"]:
+        # The last reminder is still waiting for an answer - one is enough.
         return 30.0
     interval = prefs.save_reminder_minutes * 60.0
     now = time.time()
@@ -403,6 +410,7 @@ def _save_reminder_tick():
         with bpy.context.temp_override(window=wm.windows[0]):
             bpy.ops.hp.save_reminder('INVOKE_DEFAULT', minutes=minutes)
     except Exception as e:
+        _save_state["open"] = False
         print("[HEAVYPOLY] save reminder failed: %r" % (e,))
     return 30.0
 
@@ -976,18 +984,33 @@ class HP_OT_save_reminder(Operator):
     minutes: IntProperty(default=1, options={'HIDDEN'})
 
     def invoke(self, context, event):
+        _save_state["open"] = True
         return context.window_manager.invoke_props_dialog(self, width=340)
+
+    def cancel(self, context):
+        # Esc / clicking away. Count the next interval from now, not from
+        # when the popup appeared, or it would come straight back after a
+        # long break.
+        _save_state["open"] = False
+        _save_state["last_nag"] = time.time()
 
     def draw(self, context):
         col = self.layout.column()
         if bpy.data.filepath:
-            col.label(text="No save for %d minute(s)." % self.minutes,
+            # Worked out live: the popup may have been sitting for an hour.
+            minutes = self.minutes
+            if _save_state["last_save"]:
+                minutes = max(
+                    int((time.time() - _save_state["last_save"]) // 60), 1)
+            col.label(text="No save for %d minute(s)." % minutes,
                       icon='ERROR')
         else:
             col.label(text="This file has never been saved.", icon='ERROR')
         col.label(text="OK saves right now. Esc skips this once.")
 
     def execute(self, context):
+        _save_state["open"] = False
+        _save_state["last_nag"] = time.time()
         try:
             bpy.ops.wm.save_mainfile('INVOKE_DEFAULT')
         except Exception as e:

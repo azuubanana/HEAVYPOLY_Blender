@@ -157,6 +157,9 @@ cleared in `execute`/`cancel`/save/load, and the interval restarts when the
 popup is answered. Built from local `beta/1.31.27-integration`; all three
 branches are the source to integrate for the next beta and at promotion.
 Unverified in the GUI: that Esc on the dialog reaches `cancel()`.
+Release 1.31.27 (2026-12-24) promoted all three via `release/1.31.27` -
+zip compared file by file against beta 1.31.27, only the README download
+link differed - so master is the single source again.
 
 ### The `.git`-in-the-zip trap
 

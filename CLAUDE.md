@@ -161,6 +161,64 @@ Release 1.31.27 (2026-12-24) promoted all three via `release/1.31.27` -
 zip compared file by file against beta 1.31.27, only the README download
 link differed - so master is the single source again.
 
+### Two maintainers, two Claude Code setups (December 2026)
+
+Azusa and Julien Gauthier both work on this repository, each from their own
+machine with their own Claude Code. Decided by Azusa on 2026-12-24:
+
+- **Either of them can approve an official release.** Where this file says
+  the official push needs Azusa's explicit go-ahead, read "Azusa's or
+  Julien's". It still needs one of them to say so in words - Claude never
+  promotes on its own.
+- **Beta builds stay free on both sides**, but both push to the same
+  `docs/beta`. Before every build: `git pull`, read the version in
+  `docs/beta/index.json`, and bump past it. Two builds with the same version
+  number means Blender shows no update for one of them.
+- **Before an official release, `git pull` and check what the other side
+  changed** since the last release. Do not promote a beta you did not build
+  without diffing its zip against the tree (see *Betas are not necessarily
+  built from master*).
+- **Write findings here.** This file is the only thing both Claude setups
+  share; the per-machine memory folders are not. Anything learned on one
+  machine (for example how HEAVYPOLY behaves on a newer Blender) goes
+  into this file, with the machine and Blender version it was seen on.
+- **Machine-specific notes are Azusa's unless they say otherwise**: the
+  Windows path under *Working style* and everything under *Running Blender
+  on Azusa's Mac*. On another machine, find the local Blender first and add
+  a matching section instead of trusting those paths.
+
+### Which Blender versions get which build (agreed direction, not built yet)
+
+Discussed 2026-12-24, **not implemented**: the manifest still has only
+`blender_version_min = "5.2.0"` and `build_release.py` still writes a single
+index entry and deletes the previous zip.
+
+Blender's extension client filters `index.json` by its own version
+(`min <= blender < max`, the max is exclusive) and the index may hold
+several entries with the same `id` as long as their ranges do not overlap -
+read from `bl_pkg/cli/blender_ext.py` in 5.2 (`repository_filter_skip`,
+`pkg_manifest_detect_duplicates`), not yet tried end to end. So one
+repository URL can serve every Blender version, and students never need a
+second URL. The plan:
+
+- The official channel carries `blender_version_max` = the first Blender
+  version nobody has confirmed. Widen it one version at a time as someone
+  actually uses HEAVYPOLY there (Julien is the one expected to try 5.3;
+  Azusa stays on the LTS). As of 2026-12-24 nobody has run HEAVYPOLY on
+  5.3 yet - Azusa: 「まだ5.3はこれから」.
+- The beta channel has no upper bound, so testers on newer Blender keep
+  getting builds.
+- If a fix for a newer Blender would break an older one, freeze the older
+  line as its own index entry (own zip, own range) instead of dropping it.
+  `build_release.py` needs to learn to keep such an entry.
+- Features that are generally useful (not tied to one Blender version) get
+  tried on the other supported versions too, so every line receives them
+  rather than only the newest. Azusa, 2026-12-24: 「いいアプデみたいな機能は
+  他のバージョンでも試す感じにしよう」 - the reading "test on each
+  supported version, then ship to all of them" is Claude's interpretation.
+- Never put something on the official URL that breaks Blender 5.2 LTS:
+  the class and the YouTube guide both hand out that URL for 5.2.
+
 ### The `.git`-in-the-zip trap
 
 `build_release.py` excludes a `.git` *directory*. In a normal clone that's

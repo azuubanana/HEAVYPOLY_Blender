@@ -144,6 +144,9 @@ Betas 1.31.24-1.31.25 (2026-11-28) are built from
 had HP Tools Light/Full viewport buttons, dropped again in 1.31.25 at
 Azusa's request). That branch, now the startup file only, is the source to
 integrate for the next beta and to merge at promotion.
+Beta 1.31.26 (2026-11-29) = master + `claude/startup-64-samples` +
+`claude/object-mode-s-smart-scale` (S in Object Mode = smart scale again on
+Mac, see the keymap table).
 
 ### The `.git`-in-the-zip trap
 
@@ -250,6 +253,7 @@ Found and fixed so far:
 | `Ctrl+Space` (Screen) | `screen.screen_full_area` | Area maximized in every editor except the 3D View (where our select pie wins, region keymaps come first). Azusa asked for it off. `disable_stock_maximize()`, plain Ctrl+Space only; Maximize stays in the Areas pie |
 | `Alt+H` (Object Mode) | *missing* `object.hide_view_clear` | Not a conflict: on Azusa's 5.2 install the stock Object Mode Alt+H entry is simply absent from Key-Binding search (present in older versions); menu item and a hand-assigned Alt+H work. HEAVYPOLY now binds it itself (1.31.9). Cause of the disappearance unknown. HEAVYPOLY's Ctrl+Shift+H in Object Mode also didn't fire for her — unexplained, check if Alt+H from the add-on keyconfig fails the same way |
 | `LMB drag` (Object Mode, on Azusa's Mac) | `transform.translate` | Drag moved the object instead of box-selecting (Nov 2026). The disable went through `disable_specific_kmi` (default keyconfig only, idname match, one retry) - the recipe that already missed for Tab and Shift+X. Beta 1.31.20: `disable_stock_drag_translate()` (the GP recipe, by key, both keyconfigs) now covers Object Mode / Curve / Curves / Pose / GP Edit Mode; the console prints one `disabled transform.translate on LMB drag` line per keymap it switched off |
+| `S` (Object Mode, on Azusa's Mac) | `transform.resize` | Plain scale instead of HEAVYPOLY's `view3d.smart_scale` (scale, then apply so the object reads 1.0 again) - Azusa: 「スケールするたびに一に戻るはずなんだが」(Nov 2026). Same class as the drag: the disable was `disable_default_kmi` (default keyconfig, first idname match). Beta 1.31.26: `disable_stock_object_scale()`, by key, both keyconfigs. `disable_default_kmi` still guards `screen.animation_play` (Object Mode / Window / Frames) and `wm.call_menu` (Mesh) - next suspects if a Mac reports those |
 | `V` (Sculpt) | `brush.asset_activate` (Draw brush) | Sculpt keymap is checked before 3D View, so V picked the Draw brush instead of the View pie. The old `paint.brush_select` disable matched nothing on 5.2. `disable_stock_sculpt_v()` matches plain V by key in both keyconfigs, same recipe as Tab |
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.

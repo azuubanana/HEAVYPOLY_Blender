@@ -109,6 +109,7 @@ INTENTIONAL_DISABLES = (
     ("Object Non-modal", 'TAB'),   # stock Edit Mode toggle; Tab is subdiv
     ("Sculpt", 'V'),               # stock brush.asset_activate (Draw); V is the View pie
     ("Object Mode", 'X'),          # stock delete; Shift+X is the symmetry pie
+    ("Object Mode", 'S'),          # stock transform.resize; S is smart_scale (auto-apply)
     ("Screen", 'SPACE'),           # stock Ctrl+Space maximize area
     # stock drag-to-move (transform.translate); drag is box select
     ("Object Mode", 'LEFTMOUSE'),

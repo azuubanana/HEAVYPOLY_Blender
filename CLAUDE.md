@@ -163,7 +163,8 @@ link differed - so master is the single source again.
 Beta 1.31.28 (2026-12-27) = master + `claude/screencastkeys-mouse-feature-d03c2a`
 (built-in screencast overlay draws a mouse picture, see *Tutorial-recording
 mode* under Open work). That branch is the source to integrate for the next
-beta and to merge at promotion.
+beta and to merge at promotion. Beta 1.31.29 (2026-12-28), same branch:
+adds the Mouse Size slider.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -499,7 +500,9 @@ the auto values (channel, background, cutoff) from the image.
   default, HP Tools > Recording / Teaching) draws a mouse in the chosen
   corner: buttons light up while held, the wheel flashes with an arrow on
   scroll, held modifiers are written next to it, and clicks no longer add
-  "LMB" lines to the history. Drawn as filled triangles with `gpu`
+  "LMB" lines to the history. Its height is its own `Mouse Size` slider
+  (pixels, default 120, added in beta 1.31.29 when Azusa asked for a bigger
+  mouse - before that it followed Text Size at ~83 px). Drawn as filled triangles with `gpu`
   `UNIFORM_COLOR` only - no line primitives, because wide lines need the
   polyline shader on Metal. Blender has no "is this button down" query, so
   held state comes from PRESS/RELEASE events and a modal operator (box

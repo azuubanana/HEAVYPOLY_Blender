@@ -357,7 +357,7 @@ def _draw_callback():
     text_inset = margin
     first_line = 0
     if show_mouse:
-        mouse_height = line_height * 3.2
+        mouse_height = float(wm.hp_screencast_mouse_size)
         wheel = _state["wheel"]
         wheel_dir = wheel[0] if wheel and now - wheel[1] < WHEEL_LIT else 0
         mouse_y = region.height - margin - mouse_height if top_half else margin
@@ -501,11 +501,18 @@ def register():
                     "held, with the held modifier keys next to it",
         default=True,
     )
+    bpy.types.WindowManager.hp_screencast_mouse_size = IntProperty(
+        name="Mouse Size",
+        description="Height of the mouse picture in pixels, independent "
+                    "of the text size",
+        default=120, min=40, max=400, subtype='PIXEL',
+    )
 
 
 def unregister():
     _force_stop()
     _unregister_classes()
+    del bpy.types.WindowManager.hp_screencast_mouse_size
     del bpy.types.WindowManager.hp_screencast_show_mouse
     del bpy.types.WindowManager.hp_screencast_font_size
     del bpy.types.WindowManager.hp_screencast_corner

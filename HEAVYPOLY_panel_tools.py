@@ -62,11 +62,9 @@ class HP_PT_tools(bpy.types.Panel):
         column = layout.column(align=True)
         column.scale_y = 1.5
         column.label(text="Recording / Teaching", icon='VIEW_CAMERA')
-        column.operator("hp.setup_screencast",
-                        text="Screencast Keys (Official Add-on)", icon='WINDOW')
-
-        # Stopgap for as long as the official add-on's extensions.blender.org
-        # listing rejects Blender 5.2 installs - see HEAVYPOLY_screencast_keys.py.
+        # The built-in overlay (HEAVYPOLY_screencast_keys.py). The button for
+        # the official Screencast Keys add-on was taken out of this panel at
+        # Azusa's request (Dec 2026); it is still in the add-on preferences.
         wm = context.window_manager
         running = wm.hp_screencast_running
         column.operator("view3d.hp_screencast_keys_toggle",
@@ -76,6 +74,7 @@ class HP_PT_tools(bpy.types.Panel):
         row = column.row(align=True)
         row.prop(wm, "hp_screencast_corner", text="")
         row.prop(wm, "hp_screencast_font_size", text="")
+        column.row(align=True).prop(wm, "hp_screencast_color", expand=True)
         column.prop(wm, "hp_screencast_show_mouse")
         sub = column.row()
         sub.active = wm.hp_screencast_show_mouse

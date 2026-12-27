@@ -164,7 +164,8 @@ Beta 1.31.28 (2026-12-27) = master + `claude/screencastkeys-mouse-feature-d03c2a
 (built-in screencast overlay draws a mouse picture, see *Tutorial-recording
 mode* under Open work). That branch is the source to integrate for the next
 beta and to merge at promotion. Beta 1.31.29 (2026-12-28), same branch:
-adds the Mouse Size slider.
+adds the Mouse Size slider. Beta 1.31.30 (2026-12-28), same branch: line-art
+one-colour mouse, official Screencast Keys button out of HP Tools.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -511,6 +512,17 @@ the auto values (channel, background, cutoff) from the image.
   every 0.1 s). Logic and geometry tested headless on 5.2.2 (Windows);
   the actual drawing, and whether a button stays lit after a very short
   drag, are unverified in the GUI.
+  **Beta 1.31.30 (2026-12-28): line art, one colour.** Azusa sent a plain
+  outline mouse icon as the look she wants (「こんなシンプルなのでいいんでは」):
+  no filled body, no orange. The mouse is now strokes only (bands of
+  triangles, see-through inside) in a single `Color` (White / Black, HP
+  Tools, shared with the text); a held button fills in with that same
+  colour, keeping a small gap from the lines so the wheel stays readable; a
+  middle click fills only the wheel; scrolling fills the wheel and shows an
+  arrow. The 1.31.28 look (white rim, dark body, orange) is gone. Same
+  beta: the `Screencast Keys (Official Add-on)` button is out of HP Tools
+  at her request (still in the add-on preferences). Edges are not
+  anti-aliased - unverified how that looks in the real viewport.
 - **Random Island Colors.** Beta 1.31.5 (August 2026) added Color Per:
   Island / Face — Face mode writes one flat color per polygon into the
   same attribute on the `CORNER` domain (the attribute is recreated when

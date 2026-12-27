@@ -160,6 +160,10 @@ Unverified in the GUI: that Esc on the dialog reaches `cancel()`.
 Release 1.31.27 (2026-12-24) promoted all three via `release/1.31.27` -
 zip compared file by file against beta 1.31.27, only the README download
 link differed - so master is the single source again.
+Beta 1.31.28 (2026-12-27) = master + `claude/screencastkeys-mouse-feature-d03c2a`
+(built-in screencast overlay draws a mouse picture, see *Tutorial-recording
+mode* under Open work). That branch is the source to integrate for the next
+beta and to merge at promotion.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -490,6 +494,20 @@ the auto values (channel, background, cutoff) from the image.
   never read the GPL source, see the module's own docstring. Switch back to
   recommending the real extension once its listing installs cleanly on 5.2
   again. Unverified in Blender; test via the beta channel before promoting.
+  **Mouse picture (beta 1.31.28, Dec 2026).** Azusa asked for the built-in
+  overlay to show a mouse instead of the text "RMB". `Show Mouse` (on by
+  default, HP Tools > Recording / Teaching) draws a mouse in the chosen
+  corner: buttons light up while held, the wheel flashes with an arrow on
+  scroll, held modifiers are written next to it, and clicks no longer add
+  "LMB" lines to the history. Drawn as filled triangles with `gpu`
+  `UNIFORM_COLOR` only - no line primitives, because wide lines need the
+  polyline shader on Metal. Blender has no "is this button down" query, so
+  held state comes from PRESS/RELEASE events and a modal operator (box
+  select, transform) can swallow the RELEASE; `_note_event_gap` drops held
+  buttons after 0.25 s without any event (the overlay's own timer ticks
+  every 0.1 s). Logic and geometry tested headless on 5.2.2 (Windows);
+  the actual drawing, and whether a button stays lit after a very short
+  drag, are unverified in the GUI.
 - **Random Island Colors.** Beta 1.31.5 (August 2026) added Color Per:
   Island / Face — Face mode writes one flat color per polygon into the
   same attribute on the `CORNER` domain (the attribute is recreated when

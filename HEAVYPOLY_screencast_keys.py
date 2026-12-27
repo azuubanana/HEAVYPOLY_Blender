@@ -21,9 +21,20 @@ It only draws the key overlay; pair it with whatever screen recorder you
 already use (OBS, QuickTime, Xbox Game Bar, ...).
 
 Written from scratch against the 5.2 API, without ever reading the GPL
-extension's source. Uses blf only, no bgl (removed in 5.0, see CLAUDE.md)
-and no gpu module, to keep the API surface this depends on as small as
-possible.
+extension's source. Text is blf; the mouse picture is filled triangles
+through the gpu module's UNIFORM_COLOR shader. No bgl (removed in 5.0, see
+CLAUDE.md) and no line primitives: wide lines need a different shader on
+Metal, and most students are on a Mac - so outlines are drawn as a big
+shape with a smaller one on top.
+
+Mouse picture (Show Mouse): a mouse outline sits in the chosen corner and
+its buttons light up for as long as they are held, the wheel flashes on
+scroll, and held modifiers are written next to it. Blender has no "is this
+button down right now" query, so held state is tracked from PRESS/RELEASE
+events - and another modal operator (box select, transform) can swallow the
+RELEASE. `_note_event_gap` covers that: this operator's own timer delivers
+an event every 0.1 s, so a longer silence means something else had the
+events, and the held buttons are dropped.
 
 Implementation note: a single toggle operator is used for both start and
 stop. The first invocation goes modal and keeps running in the background
@@ -37,6 +48,8 @@ for the (non-background) modal + draw_handler pattern this borrows from.
 """
 
 import time
+
+import math
 
 import bpy
 import blf
@@ -84,7 +97,27 @@ KEY_LABELS = {
 
 # Module-level so a fresh operator invocation (the "stop" click) can signal
 # the already-running instance without holding a reference to it.
-_state = {"handle": None, "timer": None, "history": []}
+_state = {
+    "handle": None, "timer": None, "history": [],
+    # Mouse picture: buttons currently down, when each was last pressed,
+    # the last wheel tick (direction, time), held modifiers, and when the
+    # modal loop last saw any event at all.
+    "held": set(), "pressed_at": {}, "wheel": None, "mods": (),
+    "last_event": 0.0,
+}
+
+# A click shorter than this still lights its button this long, so a quick
+# tap is visible in a 30 fps recording.
+MIN_LIT = 0.2
+WHEEL_LIT = 0.3
+# Longer than this without a single event (our timer ticks every 0.1 s)
+# means another modal operator had the events - see the module docstring.
+EVENT_GAP = 0.25
+WHEEL_DIRECTIONS = {'WHEELUPMOUSE': 1, 'WHEELDOWNMOUSE': -1}
+
+COLOR_RIM = (1.0, 1.0, 1.0, 1.0)
+COLOR_BODY = (0.13, 0.13, 0.13, 1.0)
+COLOR_LIT = (1.0, 0.55, 0.1, 1.0)
 
 
 def _key_label(event_type):
@@ -112,10 +145,62 @@ def _chord_label(event):
     return base
 
 
-def _record(event):
+def _reset_mouse_state():
+    _state["held"] = set()
+    _state["pressed_at"] = {}
+    _state["wheel"] = None
+    _state["mods"] = ()
+    _state["last_event"] = 0.0
+
+
+def _note_event_gap(event, now):
+    """Drop held buttons after a silence: their RELEASE went to another
+    modal operator. A PRESS arriving right now is real, so it is kept."""
+    last = _state["last_event"]
+    _state["last_event"] = now
+    if last and now - last > EVENT_GAP and _state["held"]:
+        _state["held"].clear()
+
+
+def _track_mouse(event, now):
+    """Update the mouse picture's state from one event."""
+    _note_event_gap(event, now)
+
+    mods = []
+    if event.ctrl:
+        mods.append("Ctrl")
+    if event.alt:
+        mods.append("Alt")
+    if event.shift:
+        mods.append("Shift")
+    if event.oskey:
+        mods.append("Cmd")
+    _state["mods"] = tuple(mods)
+
+    if event.type in MOUSE_LABELS:
+        if event.value == 'PRESS':
+            _state["held"].add(event.type)
+            _state["pressed_at"][event.type] = now
+        elif event.value == 'RELEASE':
+            _state["held"].discard(event.type)
+    elif event.type in WHEEL_DIRECTIONS:
+        _state["wheel"] = (WHEEL_DIRECTIONS[event.type], now)
+
+
+def _button_lit(button, now):
+    if button in _state["held"]:
+        return True
+    return now - _state["pressed_at"].get(button, 0.0) < MIN_LIT
+
+
+def _record(event, show_mouse=False):
     if event.value != 'PRESS' or event.is_repeat:
         return
     if event.type in IGNORED_TYPES or event.type in MODIFIER_TYPES:
+        return
+    # With the mouse picture on, a click is shown there instead of adding
+    # an "LMB" line for every single click.
+    if show_mouse and event.type in MOUSE_LABELS:
         return
 
     label = _chord_label(event)
@@ -135,6 +220,113 @@ def _prune():
     history[:] = [entry for entry in history if now - entry["time"] < ENTRY_LIFETIME]
 
 
+# --- mouse picture geometry (pure Python, no bpy - testable headless) ----
+
+def _arc(cx, cy, radius, start, end, segments=12):
+    return [(cx + radius * math.cos(start + (end - start) * i / segments),
+             cy + radius * math.sin(start + (end - start) * i / segments))
+            for i in range(segments + 1)]
+
+
+def _capsule(x, y, width, height):
+    """Outline of a mouse body: a box with fully rounded top and bottom.
+    Convex, counter-clockwise, (x, y) is the bottom left of its bounds."""
+    radius = width / 2.0
+    cx = x + radius
+    return (_arc(cx, y + height - radius, radius, 0.0, math.pi)
+            + _arc(cx, y + radius, radius, math.pi, 2.0 * math.pi))
+
+
+def _button_shape(x, y, width, height, split_y, left):
+    """The left or right button: the part of the capsule above split_y on
+    one side of the centre line. Convex."""
+    radius = width / 2.0
+    cx = x + radius
+    top = y + height
+    if left:
+        arc = _arc(cx, top - radius, radius, math.pi / 2.0, math.pi)
+        return arc + [(x, split_y), (cx, split_y)]
+    arc = _arc(cx, top - radius, radius, 0.0, math.pi / 2.0)
+    return [(cx, split_y), (x + width, split_y)] + arc
+
+
+def _rect(x, y, width, height):
+    return [(x, y), (x + width, y), (x + width, y + height), (x, y + height)]
+
+
+def _mouse_shapes(x, y, height, lit_left, lit_right, lit_middle, wheel_dir):
+    """Everything to draw for the mouse, back to front, as (points, color).
+    Every polygon is convex so a triangle fan from its first point fills it.
+    (x, y) is the bottom left corner; the width follows from the height."""
+    width = height * 0.62
+    rim = max(2.0, height * 0.045)
+    cx = x + width / 2.0
+    split_y = y + height * 0.56
+    inner = (x + rim, y + rim, width - 2 * rim, height - 2 * rim)
+
+    shapes = [
+        (_capsule(x, y, width, height), COLOR_RIM),
+        (_capsule(*inner), COLOR_BODY),
+    ]
+    if lit_left:
+        shapes.append((_button_shape(*inner, split_y, True), COLOR_LIT))
+    if lit_right:
+        shapes.append((_button_shape(*inner, split_y, False), COLOR_LIT))
+
+    # Dividers: across the body under the buttons, and between the buttons.
+    shapes.append((_rect(x + rim, split_y - rim / 2.0, width - 2 * rim, rim),
+                   COLOR_RIM))
+    shapes.append((_rect(cx - rim / 2.0, split_y, rim,
+                         y + height - rim - split_y), COLOR_RIM))
+
+    # Wheel, sitting on the line between the buttons.
+    wheel_w = width * 0.2
+    wheel_h = height * 0.2
+    wheel_y = split_y + (y + height - split_y) * 0.3
+    shapes.append((_rect(cx - wheel_w / 2.0 - rim, wheel_y - rim,
+                         wheel_w + 2 * rim, wheel_h + 2 * rim), COLOR_RIM))
+    shapes.append((_rect(cx - wheel_w / 2.0, wheel_y, wheel_w, wheel_h),
+                   COLOR_LIT if (lit_middle or wheel_dir) else COLOR_BODY))
+
+    # Scroll direction: a small arrow in the body below the buttons.
+    if wheel_dir:
+        size = width * 0.16
+        mid_y = y + height * 0.3
+        tip = mid_y + size * wheel_dir
+        base = mid_y - size * wheel_dir
+        arrow = [(cx, tip), (cx - size, base), (cx + size, base)]
+        if wheel_dir < 0:
+            arrow.reverse()
+        shapes.append((arrow, COLOR_LIT))
+    return shapes, width
+
+
+def _draw_shapes(shapes):
+    import gpu
+    from gpu_extras.batch import batch_for_shader
+
+    shader = gpu.shader.from_builtin('UNIFORM_COLOR')
+    gpu.state.blend_set('ALPHA')
+    shader.bind()
+    for points, color in shapes:
+        indices = [(0, i, i + 1) for i in range(1, len(points) - 1)]
+        batch = batch_for_shader(shader, 'TRIS', {"pos": points}, indices=indices)
+        shader.uniform_float("color", color)
+        batch.draw(shader)
+    gpu.state.blend_set('NONE')
+
+
+def _draw_text(font_id, text, x, y, color, alpha):
+    # Drop shadow so the text stays legible over any viewport content.
+    blf.color(font_id, 0.0, 0.0, 0.0, alpha * 0.8)
+    blf.position(font_id, x + 1, y - 1, 0)
+    blf.draw(font_id, text)
+
+    blf.color(font_id, color[0], color[1], color[2], alpha)
+    blf.position(font_id, x, y, 0)
+    blf.draw(font_id, text)
+
+
 def _draw_callback():
     context = bpy.context
     region = context.region
@@ -143,10 +335,11 @@ def _draw_callback():
 
     _prune()
     history = _state["history"]
-    if not history:
+    wm = context.window_manager
+    show_mouse = wm.hp_screencast_show_mouse
+    if not history and not show_mouse:
         return
 
-    wm = context.window_manager
     corner = wm.hp_screencast_corner
     top_half = corner.startswith('TOP')
     right_half = corner.endswith('RIGHT')
@@ -158,29 +351,56 @@ def _draw_callback():
     blf.size(font_id, font_size)
 
     now = time.time()
+
+    # The mouse sits in the corner itself; the text column moves over to
+    # make room, and its first line is kept for the held modifiers.
+    text_inset = margin
+    first_line = 0
+    if show_mouse:
+        mouse_height = line_height * 3.2
+        wheel = _state["wheel"]
+        wheel_dir = wheel[0] if wheel and now - wheel[1] < WHEEL_LIT else 0
+        mouse_y = region.height - margin - mouse_height if top_half else margin
+        # The width is only known once the shapes are built, and the right
+        # hand corners need it for x - so build at 0 and shift.
+        shapes, mouse_width = _mouse_shapes(
+            0.0, mouse_y, mouse_height,
+            _button_lit('LEFTMOUSE', now), _button_lit('RIGHTMOUSE', now),
+            _button_lit('MIDDLEMOUSE', now), wheel_dir)
+        mouse_x = region.width - margin - mouse_width if right_half else margin
+        shapes = [([(px + mouse_x, py) for px, py in points], color)
+                  for points, color in shapes]
+        try:
+            _draw_shapes(shapes)
+        except Exception as error:  # never let a draw error spam every redraw
+            if not _state.get("draw_error"):
+                _state["draw_error"] = True
+                print("[HEAVYPOLY] screencast mouse picture failed:", error)
+        text_inset = margin + mouse_width + font_size * 0.6
+        first_line = 1
+
+    def line_y(index):
+        if top_half:
+            return region.height - margin - line_height - index * line_height
+        return margin + index * line_height
+
+    def line_x(text):
+        if right_half:
+            width, _height = blf.dimensions(font_id, text)
+            return region.width - text_inset - width
+        return text_inset
+
+    if show_mouse and _state["mods"]:
+        text = " + ".join(_state["mods"])
+        _draw_text(font_id, text, line_x(text), line_y(0), COLOR_LIT, 1.0)
+
     entries = list(reversed(history))  # newest first, closest to the corner
     for index, entry in enumerate(entries):
         remaining = ENTRY_LIFETIME - (now - entry["time"])
         alpha = 1.0 if remaining > FADE_TAIL else max(0.0, remaining / FADE_TAIL)
         text = entry["label"]
-
-        y = (region.height - margin - line_height - index * line_height
-             if top_half else margin + index * line_height)
-
-        if right_half:
-            width, _height = blf.dimensions(font_id, text)
-            x = region.width - margin - width
-        else:
-            x = margin
-
-        # Drop shadow so the text stays legible over any viewport content.
-        blf.color(font_id, 0.0, 0.0, 0.0, alpha * 0.8)
-        blf.position(font_id, x + 1, y - 1, 0)
-        blf.draw(font_id, text)
-
-        blf.color(font_id, 1.0, 1.0, 1.0, alpha)
-        blf.position(font_id, x, y, 0)
-        blf.draw(font_id, text)
+        _draw_text(font_id, text, line_x(text), line_y(index + first_line),
+                   (1.0, 1.0, 1.0), alpha)
 
 
 class HP_OT_screencast_keys_toggle(bpy.types.Operator):
@@ -198,6 +418,8 @@ class HP_OT_screencast_keys_toggle(bpy.types.Operator):
 
         wm.hp_screencast_running = True
         _state["history"] = []
+        _reset_mouse_state()
+        _state["draw_error"] = False
         _state["handle"] = bpy.types.SpaceView3D.draw_handler_add(
             _draw_callback, (), 'WINDOW', 'POST_PIXEL')
         _state["timer"] = wm.event_timer_add(0.1, window=context.window)
@@ -209,7 +431,8 @@ class HP_OT_screencast_keys_toggle(bpy.types.Operator):
             self._stop(context)
             return {'CANCELLED'}
 
-        _record(event)
+        _track_mouse(event, time.time())
+        _record(event, context.window_manager.hp_screencast_show_mouse)
         if context.area:
             context.area.tag_redraw()
         return {'PASS_THROUGH'}
@@ -226,6 +449,7 @@ class HP_OT_screencast_keys_toggle(bpy.types.Operator):
                 pass
             _state["timer"] = None
         _state["history"] = []
+        _reset_mouse_state()
         if context.screen:
             for area in context.screen.areas:
                 if area.type == 'VIEW_3D':
@@ -243,6 +467,7 @@ def _force_stop():
         _state["handle"] = None
     _state["timer"] = None
     _state["history"] = []
+    _reset_mouse_state()
 
 
 classes = (
@@ -270,11 +495,18 @@ def register():
         description="Size of the key overlay text in the 3D View",
         default=18, min=10, max=48,
     )
+    bpy.types.WindowManager.hp_screencast_show_mouse = BoolProperty(
+        name="Show Mouse",
+        description="Draw a mouse whose buttons light up while they are "
+                    "held, with the held modifier keys next to it",
+        default=True,
+    )
 
 
 def unregister():
     _force_stop()
     _unregister_classes()
+    del bpy.types.WindowManager.hp_screencast_show_mouse
     del bpy.types.WindowManager.hp_screencast_font_size
     del bpy.types.WindowManager.hp_screencast_corner
     del bpy.types.WindowManager.hp_screencast_running

@@ -76,6 +76,7 @@ class HP_PT_tools(bpy.types.Panel):
         row = column.row(align=True)
         row.prop(wm, "hp_screencast_corner", text="")
         row.prop(wm, "hp_screencast_font_size", text="")
+        column.prop(wm, "hp_screencast_show_mouse")
 
         addon = context.preferences.addons.get(__package__)
         if addon is not None:

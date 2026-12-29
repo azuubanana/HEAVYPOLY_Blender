@@ -165,7 +165,9 @@ Beta 1.31.28 (2026-12-27) = master + `claude/screencastkeys-mouse-feature-d03c2a
 mode* under Open work). That branch is the source to integrate for the next
 beta and to merge at promotion. Beta 1.31.29 (2026-12-28), same branch:
 adds the Mouse Size slider. Beta 1.31.30 (2026-12-28), same branch: line-art
-one-colour mouse, official Screencast Keys button out of HP Tools.
+one-colour mouse, official Screencast Keys button out of HP Tools. Beta
+1.31.31 (2026-12-29), same branch: Recording / Teaching section hidden unless
+`Show Recording Tools` is on in the preferences.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -523,6 +525,13 @@ the auto values (channel, background, cutoff) from the image.
   beta: the `Screencast Keys (Official Add-on)` button is out of HP Tools
   at her request (still in the add-on preferences). Edges are not
   anti-aliased - unverified how that looks in the real viewport.
+  Azusa on 1.31.30: 「いいかんじです」.
+  **Beta 1.31.31 (2026-12-29): hidden by default.** Azusa asked whether the
+  overlay belongs in HEAVYPOLY at all; decision: keep it (no second add-on
+  to maintain) but hide it from students. Preferences > `Show Recording
+  Tools` (`enable_recording_tools`, default off) gates the whole Recording
+  / Teaching section of HP Tools. `Save Reminder` moved up into the Support
+  section so it stays visible for everyone.
 - **Random Island Colors.** Beta 1.31.5 (August 2026) added Color Per:
   Island / Face — Face mode writes one flat color per polygon into the
   same attribute on the `CORNER` domain (the attribute is recreated when

@@ -57,6 +57,17 @@ class HP_PT_tools(bpy.types.Panel):
         column.label(text="Support", icon='QUESTION')
         column.operator("hp.copy_diagnostic",
                         text="Copy Diagnostic Report", icon='COPYDOWN')
+        # Save Reminder is for everyone, so it stays visible here instead of
+        # living in the optional recording section below.
+        addon = context.preferences.addons.get(__package__)
+        if addon is not None:
+            column.prop(addon.preferences, "save_reminder",
+                        text="Save Reminder")
+
+        # Recording tools are for whoever records tutorials, not for most
+        # students: hidden until switched on in the add-on preferences.
+        if addon is None or not addon.preferences.enable_recording_tools:
+            return
 
         layout.separator()
         column = layout.column(align=True)
@@ -79,11 +90,6 @@ class HP_PT_tools(bpy.types.Panel):
         sub = column.row()
         sub.active = wm.hp_screencast_show_mouse
         sub.prop(wm, "hp_screencast_mouse_size")
-
-        addon = context.preferences.addons.get(__package__)
-        if addon is not None:
-            column.prop(addon.preferences, "save_reminder",
-                        text="Save Reminder")
 
 
 classes = (

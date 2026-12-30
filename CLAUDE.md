@@ -214,6 +214,18 @@ tree matched the approved beta 1.31.34 zip file by file, only the manifest
 version differed, and the release zip differs from the beta zip only in the
 README download link. Master is the single source again. No What's New
 entry was added for it (that would have changed the approved files).
+Beta 1.31.35 (2026-12-30) = master + `claude/hp-tools-minimal`: HP Tools is
+five small panels (Support / Display Options / Image / Color / Settings)
+instead of one, each with its header icon via `draw_header` - Azusa liked
+the little icons and asked for a more minimal look. Screencast Keys is one
+toggle in Support, always visible: a student's screenshot with the keys on
+it is what settled the macOS Ctrl+Space case, so it should be easy to point
+at. `enable_recording_tools` and `hp.setup_screencast` (the helper for the
+official GPL add-on) are removed at her request. Checked on Windows 5.2.6:
+panel screenshot, HP_Check 0 missing, pie still opens. Not yet seen on a
+Mac. Open with Azusa: rename the tab `HP Tools` -> `HP`, and a README tip
+to map Caps Lock to Control on a Mac (she finds Control hard to reach; she
+uses Karabiner herself, which is too heavy to recommend to beginners).
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

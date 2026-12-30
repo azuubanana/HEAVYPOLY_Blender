@@ -9,7 +9,7 @@ open; the input language switches instead.
 Nothing here changes a macOS setting. It only reads two preference domains
 and, when the shortcut is in the way, shows:
 
-  * a popup, once per Blender profile,
+  * a popup on each start until the user presses OK on it,
   * a warning panel in the HP Tools tab until the shortcut is switched off.
 
 On Windows and Linux the module registers its classes and does nothing.
@@ -224,6 +224,9 @@ class HP_OT_macos_ctrl_space_help(Operator):
         _draw_help(self.layout, st)
 
     def execute(self, context):
+        # OK pressed: the user has read it. Clicking the dialog away does
+        # not get here, so it is offered again on the next start.
+        _acknowledge()
         return {'FINISHED'}
 
 
@@ -248,34 +251,76 @@ def _marker_path():
         folder = bpy.utils.user_resource('CONFIG')
     except Exception:
         return None
-    return os.path.join(folder, "HP_macos_ctrl_space_shown") if folder else None
+    return os.path.join(folder, "HP_macos_ctrl_space_ok") if folder else None
 
 
-def _popup_once():
-    """Show the explanation once per Blender profile. Runs from a timer."""
-    st = status(force=True)
-    if not st or not st["blocked"]:
-        return None
+def _acknowledged():
     marker = _marker_path()
-    if marker and os.path.exists(marker):
-        return None
-    wm = bpy.context.window_manager
-    if not wm.windows:
-        return 1.0
-    print("[HEAVYPOLY] macOS takes Ctrl+Space for input source switching "
-          "(input sources: %s)" % (st["input_sources"],))
+    return bool(marker and os.path.exists(marker))
+
+
+def _acknowledge():
+    marker = _marker_path()
+    if not marker:
+        return
     try:
-        with bpy.context.temp_override(window=wm.windows[0]):
+        os.makedirs(os.path.dirname(marker), exist_ok=True)
+        with open(marker, "w") as f:
+            f.write("ok\n")
+    except Exception as e:
+        print("[HEAVYPOLY] could not write %s: %r" % (marker, e))
+
+
+def _popup_window():
+    """A main window showing a 3D View, or None while one is not usable.
+
+    While the Preferences window (a temporary screen) is open the dialog
+    would come up underneath it and the next click would dismiss it unseen
+    - that is how the 1.31.32 popup went missing right after an update.
+    """
+    wm = bpy.context.window_manager
+    found = None
+    for window in wm.windows:
+        screen = window.screen
+        if screen is None:
+            continue
+        if getattr(screen, "is_temporary", False):
+            return None
+        if found is None and any(a.type == 'VIEW_3D' for a in screen.areas):
+            found = window
+    return found
+
+
+_popup_state = {"shown": False}
+POPUP_POLL_SECONDS = 4.0
+
+
+def _popup_tick():
+    """Offer the explanation until the user has pressed OK on it.
+
+    Keeps polling for the whole session: the state can change while Blender
+    runs (a second input source added, the shortcut switched back on), and
+    right after an install the first-run setup is still loading a new file.
+    Shown at most once per session; pressing OK records it for good,
+    clicking the dialog away does not, so it comes back on the next start.
+    """
+    if _popup_state["shown"] or _acknowledged():
+        return None
+    st = status()
+    if not st or not st["blocked"]:
+        return POPUP_POLL_SECONDS
+    window = _popup_window()
+    if window is None:
+        return POPUP_POLL_SECONDS
+    print("[HEAVYPOLY] macOS takes Ctrl+Space for input source switching "
+          "(input sources: %s) - showing the explanation" % (st["input_sources"],))
+    try:
+        with bpy.context.temp_override(window=window):
             bpy.ops.hp.macos_ctrl_space_help('INVOKE_DEFAULT')
     except Exception as e:
         print("[HEAVYPOLY] macOS shortcut popup failed: %r" % (e,))
-        return None
-    if marker:
-        try:
-            with open(marker, "w") as f:
-                f.write("shown\n")
-        except Exception as e:
-            print("[HEAVYPOLY] could not write %s: %r" % (marker, e))
+        return POPUP_POLL_SECONDS
+    _popup_state["shown"] = True
     return None
 
 
@@ -290,14 +335,15 @@ def register():
     for cls in classes:
         bpy.utils.register_class(cls)
     if IS_MAC:
-        # After the first-run setup has opened its new file (that load
-        # drops non-persistent timers) and after the What's New popup.
-        bpy.app.timers.register(_popup_once, first_interval=8.0, persistent=True)
+        # Persistent: the first-run setup loads a new file, which drops
+        # ordinary timers. Starts after the What's New popup has had its turn.
+        _popup_state["shown"] = False
+        bpy.app.timers.register(_popup_tick, first_interval=8.0, persistent=True)
 
 
 def unregister():
-    if bpy.app.timers.is_registered(_popup_once):
-        bpy.app.timers.unregister(_popup_once)
+    if bpy.app.timers.is_registered(_popup_tick):
+        bpy.app.timers.unregister(_popup_tick)
     for cls in reversed(classes):
         try:
             bpy.utils.unregister_class(cls)

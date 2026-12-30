@@ -327,6 +327,25 @@ Found and fixed so far:
 | `S` (Object Mode, on Azusa's Mac) | `transform.resize` | Plain scale instead of HEAVYPOLY's `view3d.smart_scale` (scale, then apply so the object reads 1.0 again) - Azusa: 「スケールするたびに一に戻るはずなんだが」(Nov 2026). Same class as the drag: the disable was `disable_default_kmi` (default keyconfig, first idname match). Beta 1.31.26: `disable_stock_object_scale()`, by key, both keyconfigs. `disable_default_kmi` still guards `screen.animation_play` (Object Mode / Window / Frames) and `wm.call_menu` (Mesh) - next suspects if a Mac reports those |
 | `V` (Sculpt) | `brush.asset_activate` (Draw brush) | Sculpt keymap is checked before 3D View, so V picked the Draw brush instead of the View pie. The old `paint.brush_select` disable matched nothing on 5.2. `disable_stock_sculpt_v()` matches plain V by key in both keyconfigs, same recipe as Tab |
 
+**`Ctrl+Space` dead on a Mac = macOS, not the keymap (Dec 2026).** With two
+or more input sources (every student with Japanese input), macOS uses
+⌃Space for "Select the previous input source" and takes it before the pie
+opens - the input language switches instead. A student on Mac 5.2.6
+reported it; Azusa reproduced it on her Mac and the Selection pie came back
+the moment she unticked System Settings > Keyboard > Keyboard Shortcuts... >
+Input Sources > "Select the previous input source" (and "Select next source
+in Input menu", ⌃⌥Space, which would hit the Rotate 90 pie). A key overlay
+can still show Control + Space while this happens, so "Blender sees the
+keys" does not rule it out. Ruled out on Windows with a fresh profile and
+the released 1.31.27 zip: on both 5.2.2 and 5.2.6 the binding is active in
+`3D View` and a simulated Ctrl+Space opens the pie
+(`--enable-event-simulate`, `window.event_simulate`, then
+`screen.screenshot`; timers need `persistent=True` because first-enable
+setup loads a new file). Not yet explained: Ctrl+Shift+Space and Ctrl+B
+also failed for Azusa before the untick (Ctrl+B may have been Edit Mode,
+where stock bevel wins), and her usual customised install seemed to work
+on the same Mac. No add-on change made yet.
+
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those
 are different modes. Two entries under the *same* keymap heading are the bug.

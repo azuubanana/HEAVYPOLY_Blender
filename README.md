@@ -124,6 +124,31 @@ Startup File** — that overwrites ours, which is fine.
 
 ## When something doesn't work / うまくいかないとき
 
+### macOS: Ctrl+Space doesn't open the Selection Pie / Ctrl+Space でパイが出ない
+
+If you have more than one keyboard input source (for example English and
+Japanese), macOS uses Control+Space to switch between them, so the shortcut
+never reaches Blender. Turn that off once:
+
+入力ソースが2つ以上ある Mac（英語と日本語など）では、macOS が Control+Space を
+入力切り替えに使うため、Blender まで届きません。次の設定を一度だけ行ってください。
+
+1. **System Settings > Keyboard > Keyboard Shortcuts…**
+   **システム設定 > キーボード > キーボードショートカット…**
+2. Click **Input Sources** in the sidebar / サイドバーの **入力ソース** をクリック
+3. Untick both / 2つともチェックを外す:
+   - **Select the previous input source** (⌃Space) / **前の入力ソースを選択**
+   - **Select next source in Input menu** (⌃⌥Space) / **入力メニューの次のソースを選択**
+4. **Done** / **完了**
+
+Use Control (⌃), not Command (⌘). You can still switch input with the Globe
+(🌐 / fn) key, or 英数 / かな on a JIS keyboard.
+
+押すのは Command (⌘) ではなく Control (⌃) です。入力の切り替えは、地球儀キー
+（🌐 / fn）や JIS キーボードの「英数」「かな」でこれまでどおりできます。
+
+### Anything else / そのほか
+
 **The quick way:** press **N** in the 3D View, open the **HP Tools** tab, and
 click **Copy Diagnostic Report**. The report is now on your clipboard — paste
 it (Ctrl+V) into a message to your teacher. Done.

@@ -518,6 +518,10 @@ operator it names exists, the five removed ones do not. Not seen in the
 GUI. A Linux 5.2.6 can be fetched from download.blender.org for this.
 The panel's own labels still say "Apply All" for the button named
 Set Up HEAVYPOLY - left as is.
+Release 1.31.43 (2026-12-30, Azusa: 「1.31.43 を公式リリース」, without a GUI
+check of the preferences) promoted it via `release/1.31.43`, cloud session:
+tree matched the beta zip except the manifest version, release zip differs
+only in the README download link. Master is the single source again.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

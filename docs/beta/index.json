@@ -7,16 +7,16 @@
       "id": "heavypoly",
       "name": "HEAVYPOLY",
       "tagline": "Pie menus and hotkeys for fast modelling",
-      "version": "1.31.41",
+      "version": "1.31.42",
       "type": "add-on",
       "maintainer": "Vaughan Ling, Julien Gauthier, Azusa Tojo",
       "license": [
         "SPDX:MIT"
       ],
       "blender_version_min": "5.2.0",
-      "archive_url": "./heavypoly-1.31.41.zip",
-      "archive_size": 650337,
-      "archive_hash": "sha256:8049c55e284943969fde0ee652ae3132daa06fd9b90aae9b4d78ac09f8da2fbc",
+      "archive_url": "./heavypoly-1.31.42.zip",
+      "archive_size": 650290,
+      "archive_hash": "sha256:c17b8e9a9963f4609ee87433166d7a1dd919985097d638dab3746e9b1b377bec",
       "website": "https://github.com/azuubanana/HEAVYPOLY_Blender",
       "tags": [
         "Modeling",

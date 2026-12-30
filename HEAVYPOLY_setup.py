@@ -1,7 +1,7 @@
 """HEAVYPOLY setup panel.
 
 Lives in Preferences > Add-ons > HEAVYPOLY. One big "Apply All" button for
-beginners, with the individual steps tucked away behind a collapsed section.
+beginners; repair tools sit behind the collapsed Troubleshooting section.
 
 Nothing is applied automatically except the keymap, which is registered the
 normal way when the add-on is enabled.
@@ -533,102 +533,6 @@ def _whats_new_entries(prefs):
 # ---------------------------------------------------------------- operators
 
 
-class HP_OT_setup_apply_keymap(Operator):
-    """Re-apply the HEAVYPOLY keymap"""
-    bl_idname = "hp.setup_apply_keymap"
-    bl_label = "Apply Keymap"
-
-    def execute(self, context):
-        _make_backup(self.report)
-        try:
-            from . import HEAVYPOLY_HOTKEYS
-            HEAVYPOLY_HOTKEYS.register()
-        except Exception as e:
-            self.report({'ERROR'}, "Keymap failed: %r" % (e,))
-            return {'CANCELLED'}
-        self.report({'INFO'}, "Keymap applied.")
-        return {'FINISHED'}
-
-
-class HP_OT_setup_apply_preferences(Operator):
-    """Turn off the pie menu animation and turn on Node Wrangler"""
-    bl_idname = "hp.setup_apply_preferences"
-    bl_label = "Apply Preferences"
-
-    def execute(self, context):
-        _make_backup(self.report)
-        if _apply_preferences(self.report):
-            self.report({'INFO'}, "Pie animation off, Node Wrangler on.")
-        return {'FINISHED'}
-
-
-class HP_OT_setup_install_startup(Operator):
-    """Make File > New open the HEAVYPOLY startup file"""
-    bl_idname = "hp.setup_install_startup"
-    bl_label = "Install Startup File"
-
-    def invoke(self, context, event):
-        return context.window_manager.invoke_confirm(self, event)
-
-    def execute(self, context):
-        if not _install_startup_file(self.report):
-            return {'CANCELLED'}
-        prefs = _prefs()
-        if prefs:
-            prefs.applied_startup = True
-        self.report({'INFO'}, "Startup file installed. Try File > New.")
-        return {'FINISHED'}
-
-
-class HP_OT_setup_load_workspaces(Operator):
-    """Add the HEAVYPOLY workspaces, keeping the existing ones"""
-    bl_idname = "hp.setup_load_workspaces"
-    bl_label = "Load Workspaces"
-
-    def execute(self, context):
-        appended = _append_workspaces(self.report)
-        _bring_to_front(appended)
-        prefs = _prefs()
-        if prefs:
-            prefs.applied_workspaces = True
-        if appended:
-            self.report({'INFO'}, "Added %d workspace(s)." % len(appended))
-        return {'FINISHED'}
-
-
-class HP_OT_setup_replace_workspaces(Operator):
-    """Add the HEAVYPOLY workspaces and remove all the others"""
-    bl_idname = "hp.setup_replace_workspaces"
-    bl_label = "Replace Workspaces"
-
-    def invoke(self, context, event):
-        return context.window_manager.invoke_confirm(self, event)
-
-    def execute(self, context):
-        appended = _append_workspaces(self.report)
-        if not appended:
-            self.report({'WARNING'}, "Nothing was added, so nothing was removed.")
-            return {'CANCELLED'}
-        _bring_to_front(appended)
-
-        keep = {ws.name for ws in appended}
-        removed = 0
-        for ws in list(bpy.data.workspaces):
-            if ws.name in keep:
-                continue
-            try:
-                bpy.data.workspaces.remove(ws)
-                removed += 1
-            except Exception as e:
-                print("[HEAVYPOLY] could not remove '%s': %r" % (ws.name, e))
-
-        prefs = _prefs()
-        if prefs:
-            prefs.applied_workspaces = True
-        self.report({'INFO'}, "Added %d, removed %d." % (len(appended), removed))
-        return {'FINISHED'}
-
-
 class HP_OT_setup_apply_all(Operator):
     """Apply everything: keymap, preferences, startup file and workspaces"""
     bl_idname = "hp.setup_apply_all"
@@ -1145,10 +1049,6 @@ def _update_mac_q(self, context):
 class HEAVYPOLY_Preferences(AddonPreferences):
     bl_idname = __package__
 
-    show_manual: BoolProperty(
-        name="Manual Setup",
-        default=False,
-    )
     show_trouble: BoolProperty(
         name="Troubleshooting",
         default=False,
@@ -1243,22 +1143,6 @@ class HEAVYPOLY_Preferences(AddonPreferences):
 
         # --- individual setup steps ---
         header = layout.row()
-        header.prop(self, "show_manual",
-                    icon='TRIA_DOWN' if self.show_manual else 'TRIA_RIGHT',
-                    emboss=False)
-        if self.show_manual:
-            box = layout.box()
-            col = box.column(align=True)
-            col.operator("hp.setup_apply_keymap", icon='KEYINGSET')
-            col.operator("hp.setup_apply_preferences", icon='PREFERENCES')
-            col.operator("hp.setup_install_startup", icon='FILE_BLEND')
-            col.operator("hp.setup_load_workspaces", icon='WORKSPACE')
-            col.operator("hp.setup_replace_workspaces", icon='WORKSPACE')
-            box.label(text="Save your own File > Defaults > Save Startup File "
-                           "afterwards to override it.", icon='INFO')
-
-        # --- rescue tools, kept apart from the setup steps ---
-        header = layout.row()
         header.prop(self, "show_trouble",
                     icon='TRIA_DOWN' if self.show_trouble else 'TRIA_RIGHT',
                     emboss=False)
@@ -1302,11 +1186,6 @@ class HEAVYPOLY_Preferences(AddonPreferences):
 
 
 classes = (
-    HP_OT_setup_apply_keymap,
-    HP_OT_setup_apply_preferences,
-    HP_OT_setup_install_startup,
-    HP_OT_setup_load_workspaces,
-    HP_OT_setup_replace_workspaces,
     HP_OT_setup_apply_all,
     HP_OT_setup_save_keymap,
     HP_OT_setup_load_keymap,

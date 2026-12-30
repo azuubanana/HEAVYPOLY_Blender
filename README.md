@@ -88,9 +88,9 @@ Bug-fix releases (1.3.0 → 1.3.1) install quietly and need no action.
 
 **Edit > Preferences > Add-ons > HEAVYPOLY**
 
-**Apply All** does everything. Individual steps live under **Manual Setup**.
+**Set Up HEAVYPOLY** does everything.
 
-**Apply All** ですべて設定されます。個別の操作は **Manual Setup** の中です。
+**Set Up HEAVYPOLY** ですべて設定されます。
 
 | Button | What it does / 内容 |
 |---|---|

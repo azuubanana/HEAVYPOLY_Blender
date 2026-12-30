@@ -505,6 +505,19 @@ only in the README download link. Master is the single source again.
 Azusa handed the install link to students two days earlier (2026-12-28),
 so students are spread over 1.31.27-1.31.42; only 1.31.40 and later show
 the in-panel update notice.
+Beta 1.31.43 (2026-12-30) = master + `claude/great-albattani-vy8oko`:
+the Manual Setup section of the add-on preferences is gone (Apply Keymap /
+Apply Preferences / Install Startup File / Load Workspaces / Replace
+Workspaces, operators included) - Azusa asked whether every button was
+needed and took the recommendation; Set Up HEAVYPOLY runs all of it, and
+Replace Workspaces could delete a user's own workspaces. Troubleshooting is
+unchanged. Checked in a cloud session on Linux 5.2.6, clean profile, zip
+installed as an extension, headless: registers, the preferences `draw()`
+runs against a stand-in layout with Troubleshooting open and closed, every
+operator it names exists, the five removed ones do not. Not seen in the
+GUI. A Linux 5.2.6 can be fetched from download.blender.org for this.
+The panel's own labels still say "Apply All" for the button named
+Set Up HEAVYPOLY - left as is.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

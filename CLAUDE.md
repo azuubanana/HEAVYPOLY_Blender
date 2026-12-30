@@ -280,6 +280,14 @@ screenshotted on Windows 5.2.6; the red macOS warning has not been seen.
 Azusa then checked 1.31.40 on her Mac (2026-12-30): the macOS warning is
 red (「赤くなってた！」). Betas 1.31.35-1.31.40 are all confirmed by her and
 not promoted yet.
+Release 1.31.40 (2026-12-30, Azusa: 「公式リリースする」) promoted the whole
+1.31.35-1.31.40 line via `release/1.31.40`, built on her Windows machine:
+`claude/hp-update-notice` (which contains `claude/mac-q-selection-pie` and
+`claude/hp-tools-minimal`) merged, the tree matched the approved beta
+1.31.40 zip file by file except the manifest version, and the release zip
+differs from the beta zip only in the README download link. Master is the
+single source again. Students on 1.31.34 get no in-panel notice for this
+one (the notice arrives with it); it first shows for the release after.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

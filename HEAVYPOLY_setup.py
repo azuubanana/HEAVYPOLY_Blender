@@ -1185,6 +1185,13 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         description="Show the HP Tools tab in the 3D View sidebar (press N)",
         default=True,
     )
+    enable_recording_tools: BoolProperty(
+        name="Show Recording Tools",
+        description="Show the Recording / Teaching section in the HP Tools "
+                    "tab: an overlay of pressed keys and mouse buttons for "
+                    "recording tutorials",
+        default=False,
+    )
 
     def draw(self, context):
         layout = self.layout
@@ -1227,6 +1234,9 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         sub.prop(self, "save_reminder_minutes")
         box.operator("hp.setup_screencast", icon='WINDOW')
         box.prop(self, "enable_hp_tools_panel")
+        sub = box.row()
+        sub.active = self.enable_hp_tools_panel
+        sub.prop(self, "enable_recording_tools")
 
         col = layout.column()
         col.scale_y = 2.0

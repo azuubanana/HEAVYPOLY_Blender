@@ -160,6 +160,14 @@ Unverified in the GUI: that Esc on the dialog reaches `cancel()`.
 Release 1.31.27 (2026-12-24) promoted all three via `release/1.31.27` -
 zip compared file by file against beta 1.31.27, only the README download
 link differed - so master is the single source again.
+Beta 1.31.28 (2026-12-27) = master + `claude/screencastkeys-mouse-feature-d03c2a`
+(built-in screencast overlay draws a mouse picture, see *Tutorial-recording
+mode* under Open work). That branch is the source to integrate for the next
+beta and to merge at promotion. Beta 1.31.29 (2026-12-28), same branch:
+adds the Mouse Size slider. Beta 1.31.30 (2026-12-28), same branch: line-art
+one-colour mouse, official Screencast Keys button out of HP Tools. Beta
+1.31.31 (2026-12-29), same branch: Recording / Teaching section hidden unless
+`Show Recording Tools` is on in the preferences.
 Betas 1.31.28-1.31.31 were built from `claude/screencastkeys-mouse-feature-d03c2a`
 (checked by diffing the 1.31.31 zip: `panel_tools`, `screencast_keys`,
 `setup` match that branch). Beta 1.31.32 (2026-12-30, built on Azusa's
@@ -548,6 +556,40 @@ the auto values (channel, background, cutoff) from the image.
   never read the GPL source, see the module's own docstring. Switch back to
   recommending the real extension once its listing installs cleanly on 5.2
   again. Unverified in Blender; test via the beta channel before promoting.
+  **Mouse picture (beta 1.31.28, Dec 2026).** Azusa asked for the built-in
+  overlay to show a mouse instead of the text "RMB". `Show Mouse` (on by
+  default, HP Tools > Recording / Teaching) draws a mouse in the chosen
+  corner: buttons light up while held, the wheel flashes with an arrow on
+  scroll, held modifiers are written next to it, and clicks no longer add
+  "LMB" lines to the history. Its height is its own `Mouse Size` slider
+  (pixels, default 120, added in beta 1.31.29 when Azusa asked for a bigger
+  mouse - before that it followed Text Size at ~83 px). Drawn as filled triangles with `gpu`
+  `UNIFORM_COLOR` only - no line primitives, because wide lines need the
+  polyline shader on Metal. Blender has no "is this button down" query, so
+  held state comes from PRESS/RELEASE events and a modal operator (box
+  select, transform) can swallow the RELEASE; `_note_event_gap` drops held
+  buttons after 0.25 s without any event (the overlay's own timer ticks
+  every 0.1 s). Logic and geometry tested headless on 5.2.2 (Windows);
+  the actual drawing, and whether a button stays lit after a very short
+  drag, are unverified in the GUI.
+  **Beta 1.31.30 (2026-12-28): line art, one colour.** Azusa sent a plain
+  outline mouse icon as the look she wants (「こんなシンプルなのでいいんでは」):
+  no filled body, no orange. The mouse is now strokes only (bands of
+  triangles, see-through inside) in a single `Color` (White / Black, HP
+  Tools, shared with the text); a held button fills in with that same
+  colour, keeping a small gap from the lines so the wheel stays readable; a
+  middle click fills only the wheel; scrolling fills the wheel and shows an
+  arrow. The 1.31.28 look (white rim, dark body, orange) is gone. Same
+  beta: the `Screencast Keys (Official Add-on)` button is out of HP Tools
+  at her request (still in the add-on preferences). Edges are not
+  anti-aliased - unverified how that looks in the real viewport.
+  Azusa on 1.31.30: 「いいかんじです」.
+  **Beta 1.31.31 (2026-12-29): hidden by default.** Azusa asked whether the
+  overlay belongs in HEAVYPOLY at all; decision: keep it (no second add-on
+  to maintain) but hide it from students. Preferences > `Show Recording
+  Tools` (`enable_recording_tools`, default off) gates the whole Recording
+  / Teaching section of HP Tools. `Save Reminder` moved up into the Support
+  section so it stays visible for everyone.
 - **Random Island Colors.** Beta 1.31.5 (August 2026) added Color Per:
   Island / Face — Face mode writes one flat color per polygon into the
   same attribute on the `CORNER` domain (the attribute is recreated when

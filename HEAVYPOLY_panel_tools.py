@@ -57,16 +57,25 @@ class HP_PT_tools(bpy.types.Panel):
         column.label(text="Support", icon='QUESTION')
         column.operator("hp.copy_diagnostic",
                         text="Copy Diagnostic Report", icon='COPYDOWN')
+        # Save Reminder is for everyone, so it stays visible here instead of
+        # living in the optional recording section below.
+        addon = context.preferences.addons.get(__package__)
+        if addon is not None:
+            column.prop(addon.preferences, "save_reminder",
+                        text="Save Reminder")
+
+        # Recording tools are for whoever records tutorials, not for most
+        # students: hidden until switched on in the add-on preferences.
+        if addon is None or not addon.preferences.enable_recording_tools:
+            return
 
         layout.separator()
         column = layout.column(align=True)
         column.scale_y = 1.5
         column.label(text="Recording / Teaching", icon='VIEW_CAMERA')
-        column.operator("hp.setup_screencast",
-                        text="Screencast Keys (Official Add-on)", icon='WINDOW')
-
-        # Stopgap for as long as the official add-on's extensions.blender.org
-        # listing rejects Blender 5.2 installs - see HEAVYPOLY_screencast_keys.py.
+        # The built-in overlay (HEAVYPOLY_screencast_keys.py). The button for
+        # the official Screencast Keys add-on was taken out of this panel at
+        # Azusa's request (Dec 2026); it is still in the add-on preferences.
         wm = context.window_manager
         running = wm.hp_screencast_running
         column.operator("view3d.hp_screencast_keys_toggle",
@@ -76,11 +85,11 @@ class HP_PT_tools(bpy.types.Panel):
         row = column.row(align=True)
         row.prop(wm, "hp_screencast_corner", text="")
         row.prop(wm, "hp_screencast_font_size", text="")
-
-        addon = context.preferences.addons.get(__package__)
-        if addon is not None:
-            column.prop(addon.preferences, "save_reminder",
-                        text="Save Reminder")
+        column.row(align=True).prop(wm, "hp_screencast_color", expand=True)
+        column.prop(wm, "hp_screencast_show_mouse")
+        sub = column.row()
+        sub.active = wm.hp_screencast_show_mouse
+        sub.prop(wm, "hp_screencast_mouse_size")
 
 
 classes = (

@@ -173,7 +173,11 @@ folder), an HP Tools panel "macOS Shortcut Conflict", and a `[macOS]`
 section in the diagnostic report. The decision logic passed 8 synthetic
 cases headless on Windows; **nothing of it has run on a Mac yet** - the
 plist shape, the input-source count and the settings URL are from memory,
-not from a real machine. Both branches are the source for the next beta.
+not from a real machine. Azusa then installed 1.31.32 from the beta
+channel on her Mac and reported it working ("成功！！！", 2026-12-30); which
+of the four checks (popup, panel, settings button, panel clearing after the
+untick) she saw was not spelled out. Both branches are the source for the
+next beta.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

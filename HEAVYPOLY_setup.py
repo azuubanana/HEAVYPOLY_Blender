@@ -422,6 +422,11 @@ def _save_reminder_tick():
 # Newest first. Shown once after an update. Keep the lines short - the
 # popup does not wrap text. English only, per "No Japanese in the UI".
 WHATS_NEW = (
+    ("1.31.38", (
+        "The HP tab now says when a newer HEAVYPOLY is waiting,",
+        "with an Update button. For that, Check for Updates on",
+        "Startup is switched on once for the HEAVYPOLY repository.",
+    )),
     ("1.31.37", (
         "macOS: Q in the 3D View opens the Selection pie, next to",
         "Ctrl+Space. Quick Favorites on Q? Switch it off in the",
@@ -1154,6 +1159,9 @@ class HEAVYPOLY_Preferences(AddonPreferences):
     # Last version whose preference defaults were applied (by Apply
     # Preferences or automatically after an update).
     applied_prefs_version: StringProperty(default="")
+    # Set once HEAVYPOLY has switched on "Check for Updates on Startup" for
+    # its repository (HEAVYPOLY_panel_tools.enable_startup_check_once).
+    startup_update_check_set: BoolProperty(default=False, options={'HIDDEN'})
     save_reminder: BoolProperty(
         name="Save Reminder",
         description="Pop up a reminder when unsaved changes sit around "

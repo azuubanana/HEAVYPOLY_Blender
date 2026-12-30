@@ -1,6 +1,7 @@
 """N-panel tab for operators that have no keyboard shortcut.
 
-Lives in the 3D View sidebar (press N) under the "HP Tools" tab, as a few
+Lives in the 3D View sidebar (press N) under the "HP" tab (called "HP Tools"
+until Dec 2026 - shortened because sidebar tabs are vertical), as a few
 small collapsible panels instead of one long one:
 
     Support     Copy Diagnostic Report, Screencast Keys (+ Display Options)
@@ -35,7 +36,7 @@ def _prefs(context):
 class _HPToolsPanel:
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "HP Tools"
+    bl_category = "HP"
     hp_icon = 'NONE'
 
     @classmethod

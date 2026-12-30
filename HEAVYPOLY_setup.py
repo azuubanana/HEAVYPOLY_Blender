@@ -422,10 +422,10 @@ def _save_reminder_tick():
 # popup does not wrap text. English only, per "No Japanese in the UI".
 WHATS_NEW = (
     ("1.31.35", (
-        "HP Tools is tidier: Support, Image, Color and Settings",
-        "each fold open and shut.",
+        "The HP Tools sidebar tab is now just HP, and tidier:",
+        "Support, Image, Color and Settings fold open and shut.",
         "Screencast Keys (keys and mouse on screen) is now always",
-        "in HP Tools > Support - turn it on before a screenshot.",
+        "in HP > Support - turn it on before a screenshot.",
         "macOS: a warning appears if the system takes Ctrl+Space.",
     )),
     ("1.29.0", (
@@ -1152,8 +1152,8 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         default=10, min=1, max=120,
     )
     enable_hp_tools_panel: BoolProperty(
-        name="HP Tools Panel",
-        description="Show the HP Tools tab in the 3D View sidebar (press N)",
+        name="HP Sidebar Tab",
+        description="Show the HP tab in the 3D View sidebar (press N)",
         default=True,
     )
 

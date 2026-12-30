@@ -10,7 +10,7 @@ Nothing here changes a macOS setting. It only reads two preference domains
 and, when the shortcut is in the way, shows:
 
   * a popup on each start until the user presses OK on it,
-  * a warning panel in the HP Tools tab until the shortcut is switched off.
+  * a warning panel in the HP sidebar tab until the shortcut is switched off.
 
 On Windows and Linux the module registers its classes and does nothing.
 """
@@ -324,7 +324,7 @@ class HP_PT_macos_keys(Panel):
     bl_label = "macOS Shortcut Conflict"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "HP Tools"
+    bl_category = "HP"
     bl_order = -1
 
     @classmethod

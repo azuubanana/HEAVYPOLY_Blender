@@ -2,7 +2,7 @@
 
 Draws recently pressed keyboard keys and mouse buttons in the corner of the
 3D View, for recording tutorials and for screenshots a student sends when
-something does not work. Toggle it from the "HP Tools" N-panel tab
+something does not work. Toggle it from the "HP" N-panel tab
 (HEAVYPOLY_panel_tools.py).
 
 Why this exists: the official Screencast Keys extension is GPL, so nothing

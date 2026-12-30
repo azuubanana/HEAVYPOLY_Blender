@@ -214,6 +214,41 @@ tree matched the approved beta 1.31.34 zip file by file, only the manifest
 version differed, and the release zip differs from the beta zip only in the
 README download link. Master is the single source again. No What's New
 entry was added for it (that would have changed the approved files).
+Beta 1.31.35 (2026-12-30) = master + `claude/hp-tools-minimal`: HP Tools is
+five small panels (Support / Display Options / Image / Color / Settings)
+instead of one, each with its header icon via `draw_header` - Azusa liked
+the little icons and asked for a more minimal look. Screencast Keys is one
+toggle in Support, always visible: a student's screenshot with the keys on
+it is what settled the macOS Ctrl+Space case, so it should be easy to point
+at. `enable_recording_tools` and `hp.setup_screencast` (the helper for the
+official GPL add-on) are removed at her request. Checked on Windows 5.2.6:
+panel screenshot, HP_Check 0 missing, pie still opens. Not yet seen on a
+Mac. Beta 1.31.36, same branch: the sidebar tab is `HP` instead of
+`HP Tools` (Azusa: 「タブ名だけ」), with README, What's New and the
+preference label following; older What's New entries still say HP Tools.
+She declined a README tip about mapping Caps Lock to Control for now. Azusa
+reported 1.31.36 working on her Mac ("Worked!", 2026-12-30) - not promoted
+yet, and her Mac runs Karabiner (see *Running Blender on Azusa's Mac*).
+Beta 1.31.37 (2026-12-30) = `claude/mac-q-selection-pie`, which is stacked
+on `claude/hp-tools-minimal` (so merging it at promotion brings both): on a
+Mac only, plain Q in the `3D View` keymap opens the Selection pie, next to
+Ctrl+Space (`apply_mac_q()` in `HEAVYPOLY_HOTKEYS.py`, tracked apart from
+`addon_keymaps`). Azusa's idea: Control is hard to reach on a Mac, macOS
+can take Ctrl+Space, and "does Q open it?" tells a macOS problem from a
+HEAVYPOLY one. Mac only because non-beginners may use Quick Favorites, the
+one stock user of plain Q (Window keymap, checked after 3D View, so nothing
+is disabled; no mode keymap binds plain Q in the 5.2.6 preset). Preference
+`mac_q_select_pie` ("Q Opens Selection Pie (macOS)", default on, drawn only
+on a Mac) removes it live. The macOS warning text mentions Q while the
+binding exists. Checked on Windows 5.2.6 with `IS_MAC` forced: Q opens the
+pie in Edit Mode, the preference removes and restores the item, a second
+`register()` leaves one copy; unforced, Q is still Quick Favorites.
+Azusa on her Mac with 1.31.37 (2026-12-30): Q opens the pie, unticking the
+preference brings Quick Favorites back, and typing Q in text fields works
+(「うまくいった！！」). Which macOS user (Karabiner or the stock one) was not
+said; plain Q is not remapped by her Karabiner either way. Not promoted
+yet. This is the first piece of the on-hold macOS
+keymap adaptation, started with Azusa, not solo.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -715,6 +750,29 @@ Azusa's Mac* below. What has worked:
    line rather than swallowing the error.
 
 ### Running Blender on Azusa's Mac (Nov 2026)
+
+- **Her keyboard goes through Karabiner-Elements (17.0.0), so Blender does
+  not receive what is printed on the keys.** Read from her live config
+  (`~/.config/karabiner/karabiner.json`) by the Mac-side Claude session on
+  2026-12-30; the consequences below are a reading of the config, not
+  tested. While Blender is frontmost: fn, left control and left option all
+  arrive as Left Ctrl; left command arrives as Left Alt; the number row
+  1-0 arrives as Numpad 1-0, `=` as Numpad +, `-` as Numpad - (with any
+  other modifiers held). In other apps: left command -> Option, left
+  control -> Command, left option -> Control. Everywhere: right command ->
+  英数, right option -> かな. So on her Mac Blender never sees Cmd
+  (`oskey`) or the number row: an `oskey` binding or a Cmd conflict is
+  invisible to her, number-row bindings (`ONE` = Modifiers pie, Ctrl+2 /
+  Ctrl+3) cannot be exercised as is, and Ctrl/Alt chords land as on a PC
+  keyboard. **"Works on Azusa's Mac" is not evidence about a student's Mac
+  for modifiers or number keys** - students send real Option, real Cmd and
+  the real number row. Karabiner's config is per macOS user, so a brand-new
+  user account (how the macOS Ctrl+Space warning was checked) is the
+  stock-Mac test. Not to be handed to students as is: it breaks the
+  number-row shortcuts on the cheat sheet and Cmd+C/V in Blender, and
+  Karabiner needs system-extension and input-monitoring approval. A
+  Blender-only "fn -> Control" rule is the one piece worth offering, as an
+  optional extra (discussed 2026-12-30, nothing built).
 
 - The Blender she uses is `/Applications/Blender 5.2.app` (5.2.0 LTS), a
   **portable** install: config and extensions live in

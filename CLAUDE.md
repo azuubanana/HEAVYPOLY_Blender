@@ -268,6 +268,8 @@ saw the panel and pressed Update both times - the install went from 1.31.38
 to 1.31.39 on disk each time. The one-time switch passed headless. No
 screenshot of the panel was kept, and nothing of it has run on a Mac. The
 notice cannot announce 1.31.38 itself: it first shows for the build after.
+Beta 1.31.39 (2026-12-30): the same source rebuilt, only so that a 1.31.38
+install has something to announce on the real beta repository.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

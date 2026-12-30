@@ -223,9 +223,11 @@ it is what settled the macOS Ctrl+Space case, so it should be easy to point
 at. `enable_recording_tools` and `hp.setup_screencast` (the helper for the
 official GPL add-on) are removed at her request. Checked on Windows 5.2.6:
 panel screenshot, HP_Check 0 missing, pie still opens. Not yet seen on a
-Mac. Open with Azusa: rename the tab `HP Tools` -> `HP`, and a README tip
-to map Caps Lock to Control on a Mac (she finds Control hard to reach; she
-uses Karabiner herself, which is too heavy to recommend to beginners).
+Mac. Beta 1.31.36, same branch: the sidebar tab is `HP` instead of
+`HP Tools` (Azusa: 「タブ名だけ」), with README, What's New and the
+preference label following; older What's New entries still say HP Tools.
+She declined a README tip about mapping Caps Lock to Control for now. Both
+betas are unconfirmed on a Mac.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -727,6 +729,29 @@ Azusa's Mac* below. What has worked:
    line rather than swallowing the error.
 
 ### Running Blender on Azusa's Mac (Nov 2026)
+
+- **Her keyboard goes through Karabiner-Elements (17.0.0), so Blender does
+  not receive what is printed on the keys.** Read from her live config
+  (`~/.config/karabiner/karabiner.json`) by the Mac-side Claude session on
+  2026-12-30; the consequences below are a reading of the config, not
+  tested. While Blender is frontmost: fn, left control and left option all
+  arrive as Left Ctrl; left command arrives as Left Alt; the number row
+  1-0 arrives as Numpad 1-0, `=` as Numpad +, `-` as Numpad - (with any
+  other modifiers held). In other apps: left command -> Option, left
+  control -> Command, left option -> Control. Everywhere: right command ->
+  英数, right option -> かな. So on her Mac Blender never sees Cmd
+  (`oskey`) or the number row: an `oskey` binding or a Cmd conflict is
+  invisible to her, number-row bindings (`ONE` = Modifiers pie, Ctrl+2 /
+  Ctrl+3) cannot be exercised as is, and Ctrl/Alt chords land as on a PC
+  keyboard. **"Works on Azusa's Mac" is not evidence about a student's Mac
+  for modifiers or number keys** - students send real Option, real Cmd and
+  the real number row. Karabiner's config is per macOS user, so a brand-new
+  user account (how the macOS Ctrl+Space warning was checked) is the
+  stock-Mac test. Not to be handed to students as is: it breaks the
+  number-row shortcuts on the cheat sheet and Cmd+C/V in Blender, and
+  Karabiner needs system-extension and input-monitoring approval. A
+  Blender-only "fn -> Control" rule is the one piece worth offering, as an
+  optional extra (discussed 2026-12-30, nothing built).
 
 - The Blender she uses is `/Applications/Blender 5.2.app` (5.2.0 LTS), a
   **portable** install: config and extensions live in

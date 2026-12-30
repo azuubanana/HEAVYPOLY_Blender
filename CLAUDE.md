@@ -483,7 +483,9 @@ did not open the pie (「ひとつでもだめだ」) - so this is every Mac wit
 default shortcuts, not only those with Japanese input. Through 1.31.40
 `evaluate()` warned only with two or more sources; on
 `claude/great-albattani-vy8oko` it ignores the count (still printed in the
-diagnostic report). README follows. Not in a beta yet. Whether the HP tab
+diagnostic report). README follows. Beta 1.31.41 (2026-12-30) = master +
+that branch, built in a cloud session; only `docs/beta` went onto master.
+Not run on a Mac yet. Whether the HP tab
 warning had disappeared for her with one source was not said.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.

@@ -7,6 +7,7 @@ import bpy
 from . import HEAVYPOLY__menu_master
 from . import HEAVYPOLY_draw_primitives
 from . import HEAVYPOLY_HOTKEYS
+from . import HEAVYPOLY_macos_keys
 from . import HEAVYPOLY_OPERATORS
 from . import HEAVYPOLY_panel_properties
 from . import HEAVYPOLY_panel_render
@@ -70,6 +71,7 @@ def register():
         jmQuickPipe.register()
         HEAVYPOLY_pie_extra.register()
         HEAVYPOLY_setup.register()
+        HEAVYPOLY_macos_keys.register()
 
         # Last, so every operator exists by the time we set kmi properties.
         HEAVYPOLY_HOTKEYS.register()
@@ -118,6 +120,7 @@ def unregister():
         jmQuickPipe,
         HEAVYPOLY_pie_extra,
         HEAVYPOLY_setup,
+        HEAVYPOLY_macos_keys,
         #script2
     ):
         try:

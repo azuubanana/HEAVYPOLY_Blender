@@ -330,6 +330,26 @@ for mod_name in ("grease_pencil", "gpencil"):
         out("      " + "  ".join("%-24s" % o for o in ops[i:i + 4]).rstrip())
 
 
+# ------------------------------------------------------------------ macOS
+# With several keyboard input sources macOS takes Control+Space before
+# Blender sees it. The check lives in HEAVYPOLY_macos_keys; it only reads.
+
+if sys.platform == "darwin":
+    out()
+    out("[macOS]")
+    _mac_mod = next((m for n, m in list(sys.modules.items())
+                     if n.split(".")[-1] == "HEAVYPOLY_macos_keys" and m is not None),
+                    None)
+    if _mac_mod is None:
+        out("  HEAVYPOLY_macos_keys is not loaded - shortcut check skipped")
+    else:
+        try:
+            for _line in _mac_mod.report_lines():
+                out("  " + _line)
+        except Exception as e:
+            out("  shortcut check failed: %r" % (e,))
+
+
 # ---------------------------------------------------------------- summary
 
 out()

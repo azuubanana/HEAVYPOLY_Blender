@@ -185,7 +185,7 @@ temporary window (Preferences) is open, and the marker
 (`HP_macos_ctrl_space_ok`) is written only when OK is pressed. Forced on
 Windows (`IS_MAC`/`status` patched) the dialog opens; from a timer it
 appears at the last mouse position, bottom-left if the mouse never entered
-the window. Popup still unconfirmed on a Mac. Both branches are the source
+the window. Azusa confirmed the 1.31.33 popup on her Mac (2026-12-30). Both branches are the source
 for the next beta.
 
 ### Two maintainers, two Claude Code setups (December 2026)

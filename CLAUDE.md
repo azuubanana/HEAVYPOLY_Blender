@@ -63,7 +63,8 @@ That bumps the manifest, builds `docs/heavypoly-<ver>.zip`, hashes it,
 regenerates `docs/index.json`, and deletes the previous zip. **Never hand-edit
 `docs/index.json`** — the hash has to match the archive or installs fail.
 
-A correct build reports **34 files, 0.6 MB** (was 33 before
+A correct build reports **35 files, 0.6 MB** (was 34 before
+`HEAVYPOLY_macos_keys.py` in 1.31.34, 33 before
 `HEAVYPOLY_screencast_keys.py`, 32 before `HEAVYPOLY_panel_tools.py` in
 1.20.0). If the count or size jumps, something that should be excluded got
 swept in.
@@ -205,8 +206,14 @@ the two plist files' mtimes change (1000 polls = 2 reads in a test), plus
 every 30 s while the warning is showing. Nothing runs on Windows or Linux. Azusa
 confirmed on a brand-new macOS user account set to Japanese (2026-12-30)
 that the HP Tools warning shows in Japanese with 1.31.34; whether the
-Japanese menu names match System Settings word for word is still open. Both branches are the source
-for the next beta.
+Japanese menu names match System Settings word for word was open until she
+checked them the same day (「あってた！」).
+Release 1.31.34 (2026-12-30, Azusa: 「公式リリースする」) promoted both
+branches via `release/1.31.34`, built on her Windows machine: the merged
+tree matched the approved beta 1.31.34 zip file by file, only the manifest
+version differed, and the release zip differs from the beta zip only in the
+README download link. Master is the single source again. No What's New
+entry was added for it (that would have changed the approved files).
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -391,7 +398,10 @@ the released 1.31.27 zip: on both 5.2.2 and 5.2.6 the binding is active in
 setup loads a new file). Not yet explained: Ctrl+Shift+Space and Ctrl+B
 also failed for Azusa before the untick (Ctrl+B may have been Edit Mode,
 where stock bevel wins), and her usual customised install seemed to work
-on the same Mac. No add-on change made yet.
+on the same Mac. Since Release 1.31.34 the add-on warns about it
+(`HEAVYPOLY_macos_keys.py`: popup until OK is pressed, HP Tools panel,
+`[macOS]` section in the diagnostic report, Japanese text on a Japanese
+Mac) - see *Betas are not necessarily built from master* for the history.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

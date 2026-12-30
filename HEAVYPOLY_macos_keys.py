@@ -39,8 +39,29 @@ MOD_MASK = MOD_SHIFT | MOD_CTRL | MOD_OPTION | MOD_CMD
 
 SETTINGS_URL = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
 
-_cache = {"time": 0.0, "status": None}
-CACHE_SECONDS = 5.0
+_cache = {"time": 0.0, "status": None, "stamp": None}
+# Without readable plist files there is nothing to watch; fall back to time.
+CACHE_SECONDS = 30.0
+WATCHED_DOMAINS = ("com.apple.symbolichotkeys", "com.apple.HIToolbox")
+
+
+def _plist_path(domain):
+    return os.path.expanduser("~/Library/Preferences/%s.plist" % domain)
+
+
+def _settings_stamp():
+    """Modification times of the two plists, or None if neither is there.
+
+    Two os.stat calls. status() only starts `defaults` again when this
+    changes, so an idle Blender spends nothing on the check.
+    """
+    stamp = []
+    for domain in WATCHED_DOMAINS:
+        try:
+            stamp.append(os.stat(_plist_path(domain)).st_mtime_ns)
+        except OSError:
+            stamp.append(None)
+    return None if all(v is None for v in stamp) else tuple(stamp)
 
 
 def _read_domain(domain):
@@ -56,7 +77,7 @@ def _read_domain(domain):
             return plistlib.loads(proc.stdout)
     except Exception as e:
         print("[HEAVYPOLY] defaults export %s failed: %r" % (domain, e))
-    path = os.path.expanduser("~/Library/Preferences/%s.plist" % domain)
+    path = _plist_path(domain)
     try:
         with open(path, "rb") as f:
             return plistlib.load(f)
@@ -132,13 +153,49 @@ def evaluate(symbolic, hitoolbox):
     }
 
 
+_language = {"value": None}
+
+
+def macos_language():
+    """First preferred macOS language, e.g. 'ja-JP' or 'en-US'. Read once:
+    a running app keeps its language until it is restarted anyway."""
+    if _language["value"] is None:
+        value = ""
+        try:
+            proc = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"],
+                                  capture_output=True, timeout=3, text=True)
+            if proc.returncode == 0:
+                # Output looks like:  (\n    "ja-JP",\n    "en-US"\n)
+                for token in proc.stdout.replace("(", " ").replace(")", " ").split(","):
+                    token = token.strip().strip('"').strip()
+                    if token:
+                        value = token
+                        break
+        except Exception as e:
+            print("[HEAVYPOLY] could not read the macOS language: %r" % (e,))
+        _language["value"] = value
+    return _language["value"]
+
+
+def use_japanese():
+    return macos_language().lower().startswith("ja")
+
+
 def status(force=False):
     """Current state on this machine, or None when not on macOS."""
     if not IS_MAC:
         return None
     now = time.monotonic()
-    if not force and _cache["status"] is not None and now - _cache["time"] < CACHE_SECONDS:
-        return _cache["status"]
+    stamp = _settings_stamp()
+    if not force and _cache["status"] is not None:
+        if stamp is not None:
+            # While the warning is up, look again every CACHE_SECONDS too:
+            # macOS can take a while to write a change to the file.
+            fresh = now - _cache["time"] < CACHE_SECONDS
+            if stamp == _cache["stamp"] and (fresh or not _cache["status"]["blocked"]):
+                return _cache["status"]
+        elif now - _cache["time"] < CACHE_SECONDS:
+            return _cache["status"]
     symbolic = _read_domain("com.apple.symbolichotkeys")
     hitoolbox = _read_domain("com.apple.HIToolbox")
     st = evaluate(symbolic, hitoolbox)
@@ -147,6 +204,7 @@ def status(force=False):
         st["blocked"] = st["ctrl_space"] = st["ctrl_alt_space"] = False
     _cache["status"] = st
     _cache["time"] = now
+    _cache["stamp"] = stamp
     return st
 
 
@@ -155,7 +213,8 @@ def report_lines():
     st = status(force=True)
     if st is None:
         return []
-    lines = ["macOS keyboard input sources: %s"
+    lines = ["macOS language: %s" % (macos_language() or "unknown"),
+             "macOS keyboard input sources: %s"
              % ("unknown" if st["input_sources"] is None else st["input_sources"])]
     if not st["readable"]:
         lines.append("macOS keyboard shortcuts: could not be read")
@@ -171,25 +230,57 @@ def report_lines():
     return lines
 
 
-def _draw_help(layout, st):
-    col = layout.column(align=True)
-    if st["ctrl_space"]:
-        col.label(text="macOS is using Control+Space to switch", icon='ERROR')
-        col.label(text="keyboard languages, so the Selection Pie")
-        col.label(text="cannot open.")
+def _help_lines(st, japanese):
+    """(headline lines, step lines, closing line, button label)."""
+    if japanese:
+        # The one place HEAVYPOLY shows Japanese: these are macOS's own menu
+        # names, and a student whose Mac is in Japanese sees them in
+        # Japanese - the English names would not match their screen.
+        if st["ctrl_space"]:
+            head = ["macOS が Control+Space を入力の切り替えに",
+                    "使っているため、Selection パイが開けません。"]
+        else:
+            head = ["macOS が Control+Option+Space を入力の切り替えに",
+                    "使っているため、Rotate 90 パイが開けません。"]
+        steps = ["直し方（システム設定）：",
+                 "1. キーボード > キーボードショートカット…",
+                 "2. 入力ソース",
+                 "3. 「前の入力ソースを選択」と",
+                 "    「入力メニューの次のソースを選択」のチェックを外す",
+                 "4. 完了"]
+        tail = "入力の切り替えは 地球儀キー（fn）や 英数／かな でできます。"
+        button = "キーボード設定を開く"
     else:
-        col.label(text="macOS is using Control+Option+Space to", icon='ERROR')
-        col.label(text="switch keyboard languages, so the Rotate 90")
-        col.label(text="Pie cannot open.")
+        if st["ctrl_space"]:
+            head = ["macOS is using Control+Space to switch",
+                    "keyboard languages, so the Selection Pie",
+                    "cannot open."]
+        else:
+            head = ["macOS is using Control+Option+Space to",
+                    "switch keyboard languages, so the Rotate 90",
+                    "Pie cannot open."]
+        steps = ["To fix it, in System Settings:",
+                 "1. Keyboard > Keyboard Shortcuts...",
+                 "2. Input Sources",
+                 "3. Untick both \"Select ... input source\" items",
+                 "4. Done"]
+        tail = "Switch languages with the Globe (fn) key instead."
+        button = "Open Keyboard Settings"
+    return head, steps, tail, button
+
+
+def _draw_help(layout, st):
+    head, steps, tail, button = _help_lines(st, use_japanese())
+    col = layout.column(align=True)
+    for i, line in enumerate(head):
+        col.label(text=line, icon='ERROR' if i == 0 else 'NONE', translate=False)
     col.separator()
-    col.label(text="To fix it, in System Settings:")
-    col.label(text="1. Keyboard > Keyboard Shortcuts...")
-    col.label(text="2. Input Sources")
-    col.label(text="3. Untick both \"Select ... input source\" items")
-    col.label(text="4. Done")
+    for line in steps:
+        col.label(text=line, translate=False)
     col.separator()
-    col.label(text="Switch languages with the Globe (fn) key instead.")
-    layout.operator("hp.macos_open_keyboard_settings", icon='PREFERENCES')
+    col.label(text=tail, translate=False)
+    layout.operator("hp.macos_open_keyboard_settings", text=button,
+                    icon='PREFERENCES', translate=False)
 
 
 class HP_OT_macos_open_keyboard_settings(Operator):
@@ -206,7 +297,6 @@ class HP_OT_macos_open_keyboard_settings(Operator):
         except Exception as e:
             self.report({'ERROR'}, "Could not open System Settings: %r" % (e,))
             return {'CANCELLED'}
-        _cache["status"] = None
         return {'FINISHED'}
 
 

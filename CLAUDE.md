@@ -498,6 +498,13 @@ on Azusa's English-language Mac it was set to "Do Nothing", so it is not a
 switch everyone has. Japanese: 英数／かな only (her wording); English: the
 menu bar's input menu (Claude's choice, a US keyboard has no 英数／かな).
 That line shows only when Q does not open the pie. Not seen on a Mac.
+Release 1.31.42 (2026-12-30, Azusa: 「1.31.42 を公式リリース」, without a
+Mac check of that line) promoted it via `release/1.31.42`, cloud session:
+tree matched the beta zip except the manifest version, release zip differs
+only in the README download link. Master is the single source again.
+Azusa handed the install link to students two days earlier (2026-12-28),
+so students are spread over 1.31.27-1.31.42; only 1.31.40 and later show
+the in-panel update notice.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

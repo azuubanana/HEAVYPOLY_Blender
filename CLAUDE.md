@@ -229,6 +229,22 @@ preference label following; older What's New entries still say HP Tools.
 She declined a README tip about mapping Caps Lock to Control for now. Azusa
 reported 1.31.36 working on her Mac ("Worked!", 2026-12-30) - not promoted
 yet, and her Mac runs Karabiner (see *Running Blender on Azusa's Mac*).
+Beta 1.31.37 (2026-12-30) = `claude/mac-q-selection-pie`, which is stacked
+on `claude/hp-tools-minimal` (so merging it at promotion brings both): on a
+Mac only, plain Q in the `3D View` keymap opens the Selection pie, next to
+Ctrl+Space (`apply_mac_q()` in `HEAVYPOLY_HOTKEYS.py`, tracked apart from
+`addon_keymaps`). Azusa's idea: Control is hard to reach on a Mac, macOS
+can take Ctrl+Space, and "does Q open it?" tells a macOS problem from a
+HEAVYPOLY one. Mac only because non-beginners may use Quick Favorites, the
+one stock user of plain Q (Window keymap, checked after 3D View, so nothing
+is disabled; no mode keymap binds plain Q in the 5.2.6 preset). Preference
+`mac_q_select_pie` ("Q Opens Selection Pie (macOS)", default on, drawn only
+on a Mac) removes it live. The macOS warning text mentions Q while the
+binding exists. Checked on Windows 5.2.6 with `IS_MAC` forced: Q opens the
+pie in Edit Mode, the preference removes and restores the item, a second
+`register()` leaves one copy; unforced, Q is still Quick Favorites.
+**Not run on a Mac yet.** This is the first piece of the on-hold macOS
+keymap adaptation, started with Azusa, not solo.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

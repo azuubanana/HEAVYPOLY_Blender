@@ -160,6 +160,20 @@ Unverified in the GUI: that Esc on the dialog reaches `cancel()`.
 Release 1.31.27 (2026-12-24) promoted all three via `release/1.31.27` -
 zip compared file by file against beta 1.31.27, only the README download
 link differed - so master is the single source again.
+Betas 1.31.28-1.31.31 were built from `claude/screencastkeys-mouse-feature-d03c2a`
+(checked by diffing the 1.31.31 zip: `panel_tools`, `screencast_keys`,
+`setup` match that branch). Beta 1.31.32 (2026-12-30, built on Azusa's
+Windows machine) = that branch + `claude/macos-ctrl-space-alert`, via local
+`beta/1.31.32-integration`. The new branch adds `HEAVYPOLY_macos_keys.py`,
+so a correct build is now **35 files** (still 0.6 MB). It reads
+`com.apple.symbolichotkeys` (ids 60/61) and `com.apple.HIToolbox` through
+`/usr/bin/defaults export`, and while macOS holds Ctrl+Space it shows a
+one-time popup (marker file `HP_macos_ctrl_space_shown` in the config
+folder), an HP Tools panel "macOS Shortcut Conflict", and a `[macOS]`
+section in the diagnostic report. The decision logic passed 8 synthetic
+cases headless on Windows; **nothing of it has run on a Mac yet** - the
+plist shape, the input-source count and the settings URL are from memory,
+not from a real machine. Both branches are the source for the next beta.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

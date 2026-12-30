@@ -270,6 +270,13 @@ screenshot of the panel was kept, and nothing of it has run on a Mac. The
 notice cannot announce 1.31.38 itself: it first shows for the build after.
 Beta 1.31.39 (2026-12-30): the same source rebuilt, only so that a 1.31.38
 install has something to announce on the real beta repository.
+Azusa saw the notice on the real beta repository with 1.31.38 -> 1.31.39
+(「でた～！」, 2026-12-30). Beta 1.31.40, same branch: the update notice
+(version line and button) and the head lines of the macOS shortcut warning
+use `layout.alert` - Blender's red, the only warning colour an add-on has -
+and the Support panel header shows the installed version in grey
+(`draw_header_preset`), both at her request. The update notice was
+screenshotted on Windows 5.2.6; the red macOS warning has not been seen.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 
@@ -817,6 +824,12 @@ Azusa's Mac* below. What has worked:
 - The lock warning `locking .../azuubanana_github_io failed: Operation not
   permitted` appeared when Blender was launched from the assistant's
   sandbox; confirm it in her own Terminal before treating it as a bug.
+
+**Tell Azusa when her slides go stale** (her request, 2026-12-30). She
+keeps HEAVYPOLY install / update slides for the class by hand, and Claude
+cannot see them. Whenever a change alters what a student sees or does there
+(install or update steps, tab and button names, a new warning), say so in
+the report with a short list of what changed and which channel it is on.
 
 For feature requests Azusa prefers: list the interpretations, offer options with
 a recommendation and the trade-offs, ask the open questions, then implement once

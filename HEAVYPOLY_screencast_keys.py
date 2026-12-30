@@ -1,20 +1,16 @@
 """Built-in Screencast Keys overlay for Blender 5.2.
 
 Draws recently pressed keyboard keys and mouse buttons in the corner of the
-3D View, for recording tutorials. Toggle it from the "HP Tools" N-panel tab
+3D View, for recording tutorials and for screenshots a student sends when
+something does not work. Toggle it from the "HP" N-panel tab
 (HEAVYPOLY_panel_tools.py).
 
-Why this exists alongside HP_OT_setup_screencast (HEAVYPOLY_setup.py):
-that operator helps enable the real, official Screencast Keys extension
-(GPL, extensions.blender.org) - the preferred option, and the reason
-nothing here is a copy of it (see CLAUDE.md on GPL). But as of testing on
-1.29.0, the official extension's *listing* on extensions.blender.org
-rejects install on Blender 5.2.0/windows-x64 ("not found in the remote
-repository") even though its own manifest declares no upper version bound -
-an upstream indexing gap, not a bug in this add-on. Until that's fixed
-upstream, this from-scratch overlay is the only working option for
-students on 5.2. Keep both buttons: switch back to recommending the real
-extension once it installs cleanly again.
+Why this exists: the official Screencast Keys extension is GPL, so nothing
+here is a copy of it (see CLAUDE.md on GPL), and on 1.29.0 its listing on
+extensions.blender.org refused to install on Blender 5.2.0/windows-x64. The
+helper button that enabled the official one (HP_OT_setup_screencast) was
+removed in Dec 2026: one built-in button is easier to point a student at
+("turn on Screencast Keys, then send me a screenshot") than two.
 
 This does NOT record video or audio - nothing here can capture the screen.
 It only draws the key overlay; pair it with whatever screen recorder you

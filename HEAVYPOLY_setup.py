@@ -10,6 +10,7 @@ normal way when the add-on is enabled.
 import os
 import re
 import shutil
+import sys
 import time
 
 import bpy
@@ -421,6 +422,27 @@ def _save_reminder_tick():
 # Newest first. Shown once after an update. Keep the lines short - the
 # popup does not wrap text. English only, per "No Japanese in the UI".
 WHATS_NEW = (
+    ("1.31.40", (
+        "HP tab: the update notice and the macOS shortcut warning",
+        "are red now, and the Support header shows your version.",
+    )),
+    ("1.31.38", (
+        "The HP tab now says when a newer HEAVYPOLY is waiting,",
+        "with an Update button. For that, Check for Updates on",
+        "Startup is switched on once for the HEAVYPOLY repository.",
+    )),
+    ("1.31.37", (
+        "macOS: Q in the 3D View opens the Selection pie, next to",
+        "Ctrl+Space. Quick Favorites on Q? Switch it off in the",
+        "add-on preferences.",
+    )),
+    ("1.31.35", (
+        "The HP Tools sidebar tab is now just HP, and tidier:",
+        "Support, Image, Color and Settings fold open and shut.",
+        "Screencast Keys (keys and mouse on screen) is now always",
+        "in HP > Support - turn it on before a screenshot.",
+        "macOS: a warning appears if the system takes Ctrl+Space.",
+    )),
     ("1.29.0", (
         "Save Reminder: a popup when unsaved changes sit for too",
         "long - OK saves on the spot. Toggle and interval are in",
@@ -1020,42 +1042,6 @@ class HP_OT_save_reminder(Operator):
         return {'FINISHED'}
 
 
-class HP_OT_setup_screencast(Operator):
-    """Enable Screencast Keys, or open its download page if not installed.
-
-    Screencast Keys is GPL, so it can never be bundled into this MIT
-    add-on - helping the user install and enable it is as far as we go.
-    """
-    bl_idname = "hp.setup_screencast"
-    bl_label = "Screencast Keys"
-
-    def execute(self, context):
-        import addon_utils
-        enabled = set(bpy.context.preferences.addons.keys())
-        for module in addon_utils.modules():
-            name = module.__name__
-            if name.split(".")[-1] != "screencast_keys":
-                continue
-            if name in enabled:
-                self.report({'INFO'}, "Screencast Keys is already on - "
-                                      "its settings are in the N panel.")
-                return {'FINISHED'}
-            try:
-                addon_utils.enable(name, default_set=True, persistent=True)
-                bpy.ops.wm.save_userpref()
-                self.report({'INFO'}, "Screencast Keys enabled - its "
-                                      "settings are in the N panel.")
-                return {'FINISHED'}
-            except Exception as e:
-                self.report({'WARNING'}, "Could not enable it: %r" % (e,))
-                return {'CANCELLED'}
-        bpy.ops.wm.url_open(
-            url="https://extensions.blender.org/add-ons/screencast-keys/")
-        self.report({'INFO'}, "Opened the Screencast Keys page - press "
-                              "Get Add-on and drop the file onto Blender.")
-        return {'FINISHED'}
-
-
 class HP_OT_setup_whats_new(Operator):
     """What changed in recent HEAVYPOLY updates"""
     bl_idname = "hp.setup_whats_new"
@@ -1147,6 +1133,15 @@ def _first_run_setup():
     return None
 
 
+def _update_mac_q(self, context):
+    """Add or remove the macOS Q binding as soon as the box is ticked."""
+    try:
+        from . import HEAVYPOLY_HOTKEYS
+        HEAVYPOLY_HOTKEYS.apply_mac_q()
+    except Exception as e:
+        print("[HEAVYPOLY] could not update the Q binding: %r" % (e,))
+
+
 class HEAVYPOLY_Preferences(AddonPreferences):
     bl_idname = __package__
 
@@ -1168,6 +1163,9 @@ class HEAVYPOLY_Preferences(AddonPreferences):
     # Last version whose preference defaults were applied (by Apply
     # Preferences or automatically after an update).
     applied_prefs_version: StringProperty(default="")
+    # Set once HEAVYPOLY has switched on "Check for Updates on Startup" for
+    # its repository (HEAVYPOLY_panel_tools.enable_startup_check_once).
+    startup_update_check_set: BoolProperty(default=False, options={'HIDDEN'})
     save_reminder: BoolProperty(
         name="Save Reminder",
         description="Pop up a reminder when unsaved changes sit around "
@@ -1181,16 +1179,17 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         default=10, min=1, max=120,
     )
     enable_hp_tools_panel: BoolProperty(
-        name="HP Tools Panel",
-        description="Show the HP Tools tab in the 3D View sidebar (press N)",
+        name="HP Sidebar Tab",
+        description="Show the HP tab in the 3D View sidebar (press N)",
         default=True,
     )
-    enable_recording_tools: BoolProperty(
-        name="Show Recording Tools",
-        description="Show the Recording / Teaching section in the HP Tools "
-                    "tab: an overlay of pressed keys and mouse buttons for "
-                    "recording tutorials",
-        default=False,
+    mac_q_select_pie: BoolProperty(
+        name="Q Opens Selection Pie (macOS)",
+        description="On a Mac, Q in the 3D View opens the Selection pie, "
+                    "next to Ctrl+Space. Switch off to get Quick Favorites "
+                    "back on Q",
+        default=True,
+        update=_update_mac_q,
     )
 
     def draw(self, context):
@@ -1232,11 +1231,9 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         sub = row.row(align=True)
         sub.active = self.save_reminder
         sub.prop(self, "save_reminder_minutes")
-        box.operator("hp.setup_screencast", icon='WINDOW')
         box.prop(self, "enable_hp_tools_panel")
-        sub = box.row()
-        sub.active = self.enable_hp_tools_panel
-        sub.prop(self, "enable_recording_tools")
+        if sys.platform == "darwin":
+            box.prop(self, "mac_q_select_pie")
 
         col = layout.column()
         col.scale_y = 2.0
@@ -1321,7 +1318,6 @@ classes = (
     HP_OT_copy_diagnostic,
     HP_OT_setup_whats_new,
     HP_OT_save_reminder,
-    HP_OT_setup_screencast,
     HEAVYPOLY_Preferences,
 )
 

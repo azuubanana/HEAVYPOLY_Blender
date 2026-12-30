@@ -149,18 +149,18 @@ Use Control (⌃), not Command (⌘). You can still switch input with the Globe
 
 ### Anything else / そのほか
 
-**The quick way:** press **N** in the 3D View, open the **HP Tools** tab, and
+**The quick way:** press **N** in the 3D View, open the **HP** tab, and
 click **Copy Diagnostic Report**. The report is now on your clipboard — paste
 it (Ctrl+V) into a message to your teacher. Done.
 
-**いちばん簡単な方法：** 3Dビューで **N** キー → **HP Tools** タブ →
+**いちばん簡単な方法：** 3Dビューで **N** キー → **HP** タブ →
 **Copy Diagnostic Report** をクリック。レポートがコピーされるので、そのまま
 講師へのメッセージに貼り付け（Ctrl+V）てください。
 
-If the HP Tools tab itself is missing (the add-on failed to load), use the
+If the HP tab itself is missing (the add-on failed to load), use the
 manual way below.
 
-HP Tools タブ自体が出ていない（アドオンが読み込めていない）場合は、以下の
+HP タブ自体が出ていない（アドオンが読み込めていない）場合は、以下の
 手動の方法を使ってください。
 
 `HP_Check.py` ships inside the add-on and reports what is and isn't working. It

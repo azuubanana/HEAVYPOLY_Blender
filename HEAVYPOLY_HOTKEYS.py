@@ -12,6 +12,7 @@ bl_info = {
 
 import bpy
 import os
+import sys
 
 def kmi_props_setattr(kmi_props, attr, value):
     try:
@@ -840,6 +841,51 @@ def deactivate_kmi(space: str, **kwargs):
 # Every keymap item this add-on adds, so unregister() can take them away again.
 addon_keymaps = []
 
+# --- macOS: Q as a second key for the Selection pie -------------------------
+# Ctrl+Space is awkward on a Mac twice over: Control sits in the far corner,
+# and with two input sources macOS takes the chord for itself (see
+# HEAVYPOLY_macos_keys.py). Plain Q is free in every mode keymap of the stock
+# 5.2 keymap - its only user is Quick Favorites in the Window keymap, which
+# is checked after the 3D View keymap, so nothing needs disabling: inside the
+# 3D View Q opens the pie, everywhere else it is still Quick Favorites.
+# Mac only (Azusa, 2026-12-30): non-beginners on Windows may use Quick
+# Favorites. It also splits a bug report in one question: Q opens the pie
+# but Ctrl+Space does not = macOS has the chord; neither = HEAVYPOLY.
+# Tracked apart from addon_keymaps so the preference can switch it live.
+IS_MAC = sys.platform == "darwin"
+_mac_q_items = []
+
+
+def _mac_q_enabled():
+    addon = bpy.context.preferences.addons.get(__package__)
+    if addon is None or addon.preferences is None:
+        return True
+    return getattr(addon.preferences, "mac_q_select_pie", True)
+
+
+def _remove_mac_q():
+    for km, kmi in _mac_q_items:
+        try:
+            km.keymap_items.remove(kmi)
+        except Exception:
+            pass
+    _mac_q_items.clear()
+
+
+def apply_mac_q():
+    """Add or remove the Q binding to match the platform and the preference."""
+    _remove_mac_q()
+    if not IS_MAC or not _mac_q_enabled():
+        return
+    kc = bpy.context.window_manager.keyconfigs.addon
+    if kc is None:
+        return
+    km = kc.keymaps.new('3D View', space_type='VIEW_3D', region_type='WINDOW', modal=False)
+    kmi = km.keymap_items.new("wm.call_menu_pie", 'Q', 'PRESS')
+    kmi.properties.name = "HP_MT_pie_select"
+    _mac_q_items.append((km, kmi))
+    print("[HEAVYPOLY] macOS: Q also opens the Selection pie")
+
 
 def _snapshot(kc):
     """Remember which keymap items already existed, per keymap."""
@@ -877,6 +923,7 @@ def register():
 
     _record_new_items(kc, before)
     print("[HEAVYPOLY] registered %d keymap items" % len(addon_keymaps))
+    apply_mac_q()
     # S is our smart_scale (3D View keymap); the stock Object Mode resize on
     # the same key is checked first and skips the auto-apply. Both
     # keyconfigs, matched by key - see disable_stock_object_scale().
@@ -984,6 +1031,7 @@ def register():
 
 def unregister():
     Keymap_Heavypoly_TransformModal_Restore()
+    _remove_mac_q()
     # This used to call Keymap_Heavypoly() again, which registered a second
     # copy of every shortcut instead of removing the first.
     for km, kmi in reversed(addon_keymaps):

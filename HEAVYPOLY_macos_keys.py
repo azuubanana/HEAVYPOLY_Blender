@@ -10,7 +10,7 @@ Nothing here changes a macOS setting. It only reads two preference domains
 and, when the shortcut is in the way, shows:
 
   * a popup on each start until the user presses OK on it,
-  * a warning panel in the HP Tools tab until the shortcut is switched off.
+  * a warning panel in the HP sidebar tab until the shortcut is switched off.
 
 On Windows and Linux the module registers its classes and does nothing.
 """
@@ -266,14 +266,29 @@ def _help_lines(st, japanese):
                  "4. Done"]
         tail = "Switch languages with the Globe (fn) key instead."
         button = "Open Keyboard Settings"
+    if st["ctrl_space"] and _q_opens_pie():
+        # Not a macOS menu name, but it sits in the same block of text.
+        tail = ("Q キーでも Selection パイを開けます。" if japanese
+                else "Until then, Q opens the Selection Pie too.")
     return head, steps, tail, button
+
+
+def _q_opens_pie():
+    try:
+        from . import HEAVYPOLY_HOTKEYS
+        return bool(HEAVYPOLY_HOTKEYS._mac_q_items)
+    except Exception:
+        return False
 
 
 def _draw_help(layout, st):
     head, steps, tail, button = _help_lines(st, use_japanese())
     col = layout.column(align=True)
+    # alert = Blender's red; the only "warning colour" an add-on can use.
+    warn = col.column(align=True)
+    warn.alert = True
     for i, line in enumerate(head):
-        col.label(text=line, icon='ERROR' if i == 0 else 'NONE', translate=False)
+        warn.label(text=line, icon='ERROR' if i == 0 else 'NONE', translate=False)
     col.separator()
     for line in steps:
         col.label(text=line, translate=False)
@@ -324,7 +339,7 @@ class HP_PT_macos_keys(Panel):
     bl_label = "macOS Shortcut Conflict"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "HP Tools"
+    bl_category = "HP"
     bl_order = -1
 
     @classmethod

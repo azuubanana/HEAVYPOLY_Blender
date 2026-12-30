@@ -141,11 +141,11 @@ Blender まで届きません（入力ソースが1つだけでも同じです�
    - **Select next source in Input menu** (⌃⌥Space) / **入力メニューの次のソースを選択**
 4. **Done** / **完了**
 
-Use Control (⌃), not Command (⌘). You can still switch input with the Globe
-(🌐 / fn) key, or 英数 / かな on a JIS keyboard.
+Use Control (⌃), not Command (⌘). You can still switch input with 英数 / かな
+on a JIS keyboard, or from the input menu in the menu bar.
 
-押すのは Command (⌘) ではなく Control (⌃) です。入力の切り替えは、地球儀キー
-（🌐 / fn）や JIS キーボードの「英数」「かな」でこれまでどおりできます。
+押すのは Command (⌘) ではなく Control (⌃) です。入力の切り替えは、JIS キーボードの
+「英数」「かな」やメニューバーの入力メニューでこれまでどおりできます。
 
 ### Anything else / そのほか
 

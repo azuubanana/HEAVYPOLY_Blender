@@ -248,7 +248,7 @@ def _help_lines(st, japanese):
                  "3. 「前の入力ソースを選択」と",
                  "    「入力メニューの次のソースを選択」のチェックを外す",
                  "4. 完了"]
-        tail = "入力の切り替えは 地球儀キー（fn）や 英数／かな でできます。"
+        tail = "入力の切り替えは 英数／かな キーでできます。"
         button = "キーボード設定を開く"
     else:
         if st["ctrl_space"]:
@@ -264,7 +264,7 @@ def _help_lines(st, japanese):
                  "2. Input Sources",
                  "3. Untick both \"Select ... input source\" items",
                  "4. Done"]
-        tail = "Switch languages with the Globe (fn) key instead."
+        tail = "Switch languages from the menu bar's input menu."
         button = "Open Keyboard Settings"
     if st["ctrl_space"] and _q_opens_pie():
         # Not a macOS menu name, but it sits in the same block of text.

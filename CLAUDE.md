@@ -226,8 +226,9 @@ panel screenshot, HP_Check 0 missing, pie still opens. Not yet seen on a
 Mac. Beta 1.31.36, same branch: the sidebar tab is `HP` instead of
 `HP Tools` (Azusa: 「タブ名だけ」), with README, What's New and the
 preference label following; older What's New entries still say HP Tools.
-She declined a README tip about mapping Caps Lock to Control for now. Both
-betas are unconfirmed on a Mac.
+She declined a README tip about mapping Caps Lock to Control for now. Azusa
+reported 1.31.36 working on her Mac ("Worked!", 2026-12-30) - not promoted
+yet, and her Mac runs Karabiner (see *Running Blender on Azusa's Mac*).
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

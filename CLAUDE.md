@@ -277,6 +277,9 @@ use `layout.alert` - Blender's red, the only warning colour an add-on has -
 and the Support panel header shows the installed version in grey
 (`draw_header_preset`), both at her request. The update notice was
 screenshotted on Windows 5.2.6; the red macOS warning has not been seen.
+Azusa then checked 1.31.40 on her Mac (2026-12-30): the macOS warning is
+red (「赤くなってた！」). Betas 1.31.35-1.31.40 are all confirmed by her and
+not promoted yet.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

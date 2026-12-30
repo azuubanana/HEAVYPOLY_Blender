@@ -249,6 +249,25 @@ preference brings Quick Favorites back, and typing Q in text fields works
 said; plain Q is not remapped by her Karabiner either way. Not promoted
 yet. This is the first piece of the on-hold macOS
 keymap adaptation, started with Azusa, not solo.
+Beta 1.31.38 (2026-12-30) = `claude/hp-update-notice`, stacked on
+`claude/mac-q-selection-pie` (merging it at promotion brings all three):
+the HP tab shows an "Update Available" panel (old -> new version, an
+`Update HEAVYPOLY` button that is Blender's own `extensions.package_install`,
+"Then restart Blender.") while a newer HEAVYPOLY is listed. Azusa asked how
+students could notice an update. The add-on never goes online: it reads the
+listing Blender saves at `<repo directory>/.blender_ext/index.json`
+(`update_status()` in `HEAVYPOLY_panel_tools.py`, cached by mtime). Blender
+refreshes that listing at startup at most once every 24 h, and only for
+repositories with `use_sync_on_startup` (RNA default False in 5.2.6) and
+with online access allowed - so `enable_startup_check_once()` switches it on
+for our repository one time (flag `startup_update_check_set` in the add-on
+preferences; a user who turns it off again keeps it off). Tested on Windows
+5.2.6 with a local `file://` repository (installed 1.31.38, repository
+offering a test-only 1.31.39): Azusa happened to see the test window twice,
+saw the panel and pressed Update both times - the install went from 1.31.38
+to 1.31.39 on disk each time. The one-time switch passed headless. No
+screenshot of the panel was kept, and nothing of it has run on a Mac. The
+notice cannot announce 1.31.38 itself: it first shows for the build after.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

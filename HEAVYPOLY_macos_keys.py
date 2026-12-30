@@ -284,8 +284,11 @@ def _q_opens_pie():
 def _draw_help(layout, st):
     head, steps, tail, button = _help_lines(st, use_japanese())
     col = layout.column(align=True)
+    # alert = Blender's red; the only "warning colour" an add-on can use.
+    warn = col.column(align=True)
+    warn.alert = True
     for i, line in enumerate(head):
-        col.label(text=line, icon='ERROR' if i == 0 else 'NONE', translate=False)
+        warn.label(text=line, icon='ERROR' if i == 0 else 'NONE', translate=False)
     col.separator()
     for line in steps:
         col.label(text=line, translate=False)

@@ -206,6 +206,8 @@ class HP_PT_tools_update(_HPToolsPanel, bpy.types.Panel):
         if status is None:
             return
         layout = self.layout
+        # alert = Blender's red, so the notice is hard to miss.
+        layout.alert = True
         layout.label(text="HEAVYPOLY %s  \u2192  %s"
                      % (status["installed"], status["latest"]))
         column = self.buttons()
@@ -214,13 +216,22 @@ class HP_PT_tools_update(_HPToolsPanel, bpy.types.Panel):
         props.repo_index = status["repo_index"]
         props.pkg_id = PKG_ID
         props.enable_on_install = True
-        layout.label(text="Then restart Blender.")
+        note = layout.row()
+        note.alert = False
+        note.label(text="Then restart Blender.")
 
 
 class HP_PT_tools_support(_HPToolsPanel, bpy.types.Panel):
     bl_label = "Support"
     bl_order = 10
     hp_icon = 'QUESTION'
+
+    def draw_header_preset(self, context):
+        # The installed version, small and grey at the right of the header:
+        # "which version are you on?" is the first support question.
+        row = self.layout.row()
+        row.active = False
+        row.label(text=_own_version())
 
     def draw(self, context):
         column = self.buttons()

@@ -422,6 +422,10 @@ def _save_reminder_tick():
 # Newest first. Shown once after an update. Keep the lines short - the
 # popup does not wrap text. English only, per "No Japanese in the UI".
 WHATS_NEW = (
+    ("1.31.40", (
+        "HP tab: the update notice and the macOS shortcut warning",
+        "are red now, and the Support header shows your version.",
+    )),
     ("1.31.38", (
         "The HP tab now says when a newer HEAVYPOLY is waiting,",
         "with an Update button. For that, Check for Updates on",

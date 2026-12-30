@@ -185,7 +185,16 @@ temporary window (Preferences) is open, and the marker
 (`HP_macos_ctrl_space_ok`) is written only when OK is pressed. Forced on
 Windows (`IS_MAC`/`status` patched) the dialog opens; from a timer it
 appears at the last mouse position, bottom-left if the mouse never entered
-the window. Azusa confirmed the 1.31.33 popup on her Mac (2026-12-30). Both branches are the source
+the window. Azusa confirmed the 1.31.33 popup on her Mac (2026-12-30). Beta 1.31.34: the help
+text follows the macOS language (`defaults read -g AppleLanguages`) -
+Japanese menu names on a Mac set to Japanese, English otherwise. This is
+the one agreed exception to *No Japanese in the UI* (Azusa, 2026-12-30):
+the names are macOS's own, and a student's Mac shows them in Japanese. The
+Japanese menu names are from memory, not checked against a Japanese Mac.
+Azusa also asked whether the check slows Blender: 1.31.32-33 started two
+`defaults` processes every few seconds on a Mac; 1.31.34 re-reads only when
+the two plist files' mtimes change (1000 polls = 2 reads in a test), plus
+every 30 s while the warning is showing. Nothing runs on Windows or Linux. Both branches are the source
 for the next beta.
 
 ### Two maintainers, two Claude Code setups (December 2026)

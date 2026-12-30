@@ -1,87 +1,85 @@
 """N-panel tab for operators that have no keyboard shortcut.
 
-Lives in the 3D View sidebar (press N) under the "HP Tools" tab. This is the
-home for commands that are useful but not worth a hotkey — right now the two
-clipboard-image tools, with room for more as they arrive.
+Lives in the 3D View sidebar (press N) under the "HP Tools" tab, as a few
+small collapsible panels instead of one long one:
+
+    Support     Copy Diagnostic Report, Screencast Keys (+ Display Options)
+    Image       the clipboard-image tools
+    Color       Random Island Colors
+    Settings    Save Reminder
+
+Blender remembers which ones are open, so a student can fold away what they
+never use. Support is first: it is what a student is sent to when something
+does not work ("copy the report", "turn on Screencast Keys and send me a
+screenshot").
 
 The buttons grey themselves out when their operator's poll fails (for example
-Key Out Background needs something selected), so the panel stays visible in
-every mode and tells the user why a command is unavailable rather than hiding.
+Key Out Background needs something selected), so the panels stay visible in
+every mode and tell the user why a command is unavailable rather than hiding.
 
-The whole panel can be switched off from Preferences (enable_hp_tools_panel)
+The whole tab can be switched off from Preferences (enable_hp_tools_panel)
 so it doesn't have to always be there while something in it is still being
-tried out — see HEAVYPOLY_setup.py.
+tried out - see HEAVYPOLY_setup.py.
 """
 
 import bpy
 
+BUTTON_SCALE = 1.2  # a little roomy for pen tablets, without the 1.5 sprawl
 
-class HP_PT_tools(bpy.types.Panel):
-    bl_label = "HEAVYPOLY Tools"
+
+def _prefs(context):
+    addon = context.preferences.addons.get(__package__)
+    return addon.preferences if addon is not None else None
+
+
+class _HPToolsPanel:
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = "HP Tools"
+    hp_icon = 'NONE'
 
     @classmethod
     def poll(cls, context):
-        addon = context.preferences.addons.get(__package__)
-        if addon is None:
+        prefs = _prefs(context)
+        if prefs is None:
             return True  # preferences not registered yet; fail open
-        return addon.preferences.enable_hp_tools_panel
+        return prefs.enable_hp_tools_panel
+
+    def draw_header(self, context):
+        self.layout.label(text="", icon=self.hp_icon)
+
+    def buttons(self):
+        column = self.layout.column(align=True)
+        column.scale_y = BUTTON_SCALE
+        return column
+
+
+class HP_PT_tools_support(_HPToolsPanel, bpy.types.Panel):
+    bl_label = "Support"
+    bl_order = 10
+    hp_icon = 'QUESTION'
 
     def draw(self, context):
-        layout = self.layout
-
-        column = layout.column(align=True)
-        column.scale_y = 1.5  # roomy targets for pen tablets
-        column.label(text="Image", icon='IMAGE_DATA')
-        column.operator("object.hp_paste_image_plane",
-                        text="Paste Image as Plane", icon='IMAGE_REFERENCE')
-        column.operator("object.hp_key_out_background",
-                        text="Key Out Background", icon='IMAGE_ALPHA')
-        column.operator("object.hp_cutout_mesh",
-                        text="Cut Out to Mesh", icon='MESH_DATA')
-        column.operator("object.hp_separate_islands",
-                        text="Separate Islands", icon='MOD_EXPLODE')
-
-        layout.separator()
-        column = layout.column(align=True)
-        column.scale_y = 1.5
-        column.label(text="Color", icon='COLOR')
-        column.operator("object.hp_random_island_colors",
-                        text="Random Island Colors", icon='GROUP_VCOL')
-
-        layout.separator()
-        column = layout.column(align=True)
-        column.scale_y = 1.5
-        column.label(text="Support", icon='QUESTION')
+        column = self.buttons()
         column.operator("hp.copy_diagnostic",
                         text="Copy Diagnostic Report", icon='COPYDOWN')
-        # Save Reminder is for everyone, so it stays visible here instead of
-        # living in the optional recording section below.
-        addon = context.preferences.addons.get(__package__)
-        if addon is not None:
-            column.prop(addon.preferences, "save_reminder",
-                        text="Save Reminder")
-
-        # Recording tools are for whoever records tutorials, not for most
-        # students: hidden until switched on in the add-on preferences.
-        if addon is None or not addon.preferences.enable_recording_tools:
-            return
-
-        layout.separator()
-        column = layout.column(align=True)
-        column.scale_y = 1.5
-        column.label(text="Recording / Teaching", icon='VIEW_CAMERA')
-        # The built-in overlay (HEAVYPOLY_screencast_keys.py). The button for
-        # the official Screencast Keys add-on was taken out of this panel at
-        # Azusa's request (Dec 2026); it is still in the add-on preferences.
-        wm = context.window_manager
-        running = wm.hp_screencast_running
+        # The built-in key and mouse overlay (HEAVYPOLY_screencast_keys.py).
+        running = context.window_manager.hp_screencast_running
         column.operator("view3d.hp_screencast_keys_toggle",
-                        text="Stop Built-in Overlay" if running else "Start Built-in Overlay",
+                        text="Screencast Keys",
                         icon='PAUSE' if running else 'REC',
                         depress=running)
+
+
+class HP_PT_tools_screencast_options(_HPToolsPanel, bpy.types.Panel):
+    bl_label = "Display Options"
+    bl_parent_id = "HP_PT_tools_support"
+    bl_options = {'DEFAULT_CLOSED'}
+    hp_icon = 'OPTIONS'
+
+    def draw(self, context):
+        wm = context.window_manager
+        column = self.layout.column(align=True)
         row = column.row(align=True)
         row.prop(wm, "hp_screencast_corner", text="")
         row.prop(wm, "hp_screencast_font_size", text="")
@@ -92,8 +90,58 @@ class HP_PT_tools(bpy.types.Panel):
         sub.prop(wm, "hp_screencast_mouse_size")
 
 
+class HP_PT_tools_image(_HPToolsPanel, bpy.types.Panel):
+    bl_label = "Image"
+    bl_order = 20
+    hp_icon = 'IMAGE_DATA'
+
+    def draw(self, context):
+        column = self.buttons()
+        column.operator("object.hp_paste_image_plane",
+                        text="Paste Image as Plane", icon='IMAGE_REFERENCE')
+        column.operator("object.hp_key_out_background",
+                        text="Key Out Background", icon='IMAGE_ALPHA')
+        column.operator("object.hp_cutout_mesh",
+                        text="Cut Out to Mesh", icon='MESH_DATA')
+        column.operator("object.hp_separate_islands",
+                        text="Separate Islands", icon='MOD_EXPLODE')
+
+
+class HP_PT_tools_color(_HPToolsPanel, bpy.types.Panel):
+    bl_label = "Color"
+    bl_order = 30
+    hp_icon = 'COLOR'
+
+    def draw(self, context):
+        column = self.buttons()
+        column.operator("object.hp_random_island_colors",
+                        text="Random Island Colors", icon='GROUP_VCOL')
+
+
+class HP_PT_tools_settings(_HPToolsPanel, bpy.types.Panel):
+    bl_label = "Settings"
+    bl_order = 40
+    bl_options = {'DEFAULT_CLOSED'}
+    hp_icon = 'PREFERENCES'
+
+    def draw(self, context):
+        prefs = _prefs(context)
+        if prefs is None:
+            self.layout.label(text="Preferences not loaded yet")
+            return
+        column = self.layout.column(align=True)
+        column.prop(prefs, "save_reminder", text="Save Reminder")
+        sub = column.row()
+        sub.active = prefs.save_reminder
+        sub.prop(prefs, "save_reminder_minutes")
+
+
 classes = (
-    HP_PT_tools,
+    HP_PT_tools_support,
+    HP_PT_tools_screencast_options,
+    HP_PT_tools_image,
+    HP_PT_tools_color,
+    HP_PT_tools_settings,
 )
 register, unregister = bpy.utils.register_classes_factory(classes)
 

@@ -421,6 +421,13 @@ def _save_reminder_tick():
 # Newest first. Shown once after an update. Keep the lines short - the
 # popup does not wrap text. English only, per "No Japanese in the UI".
 WHATS_NEW = (
+    ("1.31.35", (
+        "HP Tools is tidier: Support, Image, Color and Settings",
+        "each fold open and shut.",
+        "Screencast Keys (keys and mouse on screen) is now always",
+        "in HP Tools > Support - turn it on before a screenshot.",
+        "macOS: a warning appears if the system takes Ctrl+Space.",
+    )),
     ("1.29.0", (
         "Save Reminder: a popup when unsaved changes sit for too",
         "long - OK saves on the spot. Toggle and interval are in",
@@ -1020,42 +1027,6 @@ class HP_OT_save_reminder(Operator):
         return {'FINISHED'}
 
 
-class HP_OT_setup_screencast(Operator):
-    """Enable Screencast Keys, or open its download page if not installed.
-
-    Screencast Keys is GPL, so it can never be bundled into this MIT
-    add-on - helping the user install and enable it is as far as we go.
-    """
-    bl_idname = "hp.setup_screencast"
-    bl_label = "Screencast Keys"
-
-    def execute(self, context):
-        import addon_utils
-        enabled = set(bpy.context.preferences.addons.keys())
-        for module in addon_utils.modules():
-            name = module.__name__
-            if name.split(".")[-1] != "screencast_keys":
-                continue
-            if name in enabled:
-                self.report({'INFO'}, "Screencast Keys is already on - "
-                                      "its settings are in the N panel.")
-                return {'FINISHED'}
-            try:
-                addon_utils.enable(name, default_set=True, persistent=True)
-                bpy.ops.wm.save_userpref()
-                self.report({'INFO'}, "Screencast Keys enabled - its "
-                                      "settings are in the N panel.")
-                return {'FINISHED'}
-            except Exception as e:
-                self.report({'WARNING'}, "Could not enable it: %r" % (e,))
-                return {'CANCELLED'}
-        bpy.ops.wm.url_open(
-            url="https://extensions.blender.org/add-ons/screencast-keys/")
-        self.report({'INFO'}, "Opened the Screencast Keys page - press "
-                              "Get Add-on and drop the file onto Blender.")
-        return {'FINISHED'}
-
-
 class HP_OT_setup_whats_new(Operator):
     """What changed in recent HEAVYPOLY updates"""
     bl_idname = "hp.setup_whats_new"
@@ -1185,13 +1156,6 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         description="Show the HP Tools tab in the 3D View sidebar (press N)",
         default=True,
     )
-    enable_recording_tools: BoolProperty(
-        name="Show Recording Tools",
-        description="Show the Recording / Teaching section in the HP Tools "
-                    "tab: an overlay of pressed keys and mouse buttons for "
-                    "recording tutorials",
-        default=False,
-    )
 
     def draw(self, context):
         layout = self.layout
@@ -1232,11 +1196,7 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         sub = row.row(align=True)
         sub.active = self.save_reminder
         sub.prop(self, "save_reminder_minutes")
-        box.operator("hp.setup_screencast", icon='WINDOW')
         box.prop(self, "enable_hp_tools_panel")
-        sub = box.row()
-        sub.active = self.enable_hp_tools_panel
-        sub.prop(self, "enable_recording_tools")
 
         col = layout.column()
         col.scale_y = 2.0
@@ -1321,7 +1281,6 @@ classes = (
     HP_OT_copy_diagnostic,
     HP_OT_setup_whats_new,
     HP_OT_save_reminder,
-    HP_OT_setup_screencast,
     HEAVYPOLY_Preferences,
 )
 

@@ -176,8 +176,17 @@ plist shape, the input-source count and the settings URL are from memory,
 not from a real machine. Azusa then installed 1.31.32 from the beta
 channel on her Mac and reported it working ("成功！！！", 2026-12-30); which
 of the four checks (popup, panel, settings button, panel clearing after the
-untick) she saw was not spelled out. Both branches are the source for the
-next beta.
+untick) she saw was not spelled out. Correction the same day: she saw the
+HP Tools warning but never the popup. 1.31.32 fired it once, 8 s after
+register, and wrote its marker whether or not anyone saw it - so a start
+with the shortcut off, or an update with Preferences open, lost it for
+good. Beta 1.31.33: the timer polls all session, holds back while a
+temporary window (Preferences) is open, and the marker
+(`HP_macos_ctrl_space_ok`) is written only when OK is pressed. Forced on
+Windows (`IS_MAC`/`status` patched) the dialog opens; from a timer it
+appears at the last mouse position, bottom-left if the mouse never entered
+the window. Popup still unconfirmed on a Mac. Both branches are the source
+for the next beta.
 
 ### Two maintainers, two Claude Code setups (December 2026)
 

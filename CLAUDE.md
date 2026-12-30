@@ -194,7 +194,10 @@ Japanese menu names are from memory, not checked against a Japanese Mac.
 Azusa also asked whether the check slows Blender: 1.31.32-33 started two
 `defaults` processes every few seconds on a Mac; 1.31.34 re-reads only when
 the two plist files' mtimes change (1000 polls = 2 reads in a test), plus
-every 30 s while the warning is showing. Nothing runs on Windows or Linux. Both branches are the source
+every 30 s while the warning is showing. Nothing runs on Windows or Linux. Azusa
+confirmed on a brand-new macOS user account set to Japanese (2026-12-30)
+that the HP Tools warning shows in Japanese with 1.31.34; whether the
+Japanese menu names match System Settings word for word is still open. Both branches are the source
 for the next beta.
 
 ### Two maintainers, two Claude Code setups (December 2026)

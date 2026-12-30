@@ -331,7 +331,7 @@ for mod_name in ("grease_pencil", "gpencil"):
 
 
 # ------------------------------------------------------------------ macOS
-# With several keyboard input sources macOS takes Control+Space before
+# With its input-source shortcuts ticked macOS takes Control+Space before
 # Blender sees it. The check lives in HEAVYPOLY_macos_keys; it only reads.
 
 if sys.platform == "darwin":

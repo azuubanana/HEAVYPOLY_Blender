@@ -126,12 +126,12 @@ Startup File** — that overwrites ours, which is fine.
 
 ### macOS: Ctrl+Space doesn't open the Selection Pie / Ctrl+Space でパイが出ない
 
-If you have more than one keyboard input source (for example English and
-Japanese), macOS uses Control+Space to switch between them, so the shortcut
-never reaches Blender. Turn that off once:
+On a Mac, macOS uses Control+Space to switch keyboard input sources (for
+example English and Japanese), so the shortcut never reaches Blender - even
+with a single input source. Turn that off once:
 
-入力ソースが2つ以上ある Mac（英語と日本語など）では、macOS が Control+Space を
-入力切り替えに使うため、Blender まで届きません。次の設定を一度だけ行ってください。
+Mac では、macOS が Control+Space を入力切り替え（英語と日本語など）に使うため、
+Blender まで届きません（入力ソースが1つだけでも同じです）。次の設定を一度だけ行ってください。
 
 1. **System Settings > Keyboard > Keyboard Shortcuts…**
    **システム設定 > キーボード > キーボードショートカット…**

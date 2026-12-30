@@ -492,6 +492,12 @@ Azusa: 「1.31.41 を公式リリース」) promoted it via `release/1.31.41`, b
 in a cloud session: the merged tree matched the beta 1.31.41 zip file by
 file except the manifest version, and the release zip differs from the beta
 zip only in the README download link. Master is the single source again.
+Beta 1.31.42 (2026-12-30) = master + `claude/great-albattani-vy8oko`: the
+warning's closing line and the README no longer name the Globe (fn) key -
+on Azusa's English-language Mac it was set to "Do Nothing", so it is not a
+switch everyone has. Japanese: 英数／かな only (her wording); English: the
+menu bar's input menu (Claude's choice, a US keyboard has no 英数／かな).
+That line shows only when Q does not open the pie. Not seen on a Mac.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

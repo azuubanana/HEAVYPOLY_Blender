@@ -10,6 +10,7 @@ normal way when the add-on is enabled.
 import os
 import re
 import shutil
+import sys
 import time
 
 import bpy
@@ -421,6 +422,11 @@ def _save_reminder_tick():
 # Newest first. Shown once after an update. Keep the lines short - the
 # popup does not wrap text. English only, per "No Japanese in the UI".
 WHATS_NEW = (
+    ("1.31.37", (
+        "macOS: Q in the 3D View opens the Selection pie, next to",
+        "Ctrl+Space. Quick Favorites on Q? Switch it off in the",
+        "add-on preferences.",
+    )),
     ("1.31.35", (
         "The HP Tools sidebar tab is now just HP, and tidier:",
         "Support, Image, Color and Settings fold open and shut.",
@@ -1118,6 +1124,15 @@ def _first_run_setup():
     return None
 
 
+def _update_mac_q(self, context):
+    """Add or remove the macOS Q binding as soon as the box is ticked."""
+    try:
+        from . import HEAVYPOLY_HOTKEYS
+        HEAVYPOLY_HOTKEYS.apply_mac_q()
+    except Exception as e:
+        print("[HEAVYPOLY] could not update the Q binding: %r" % (e,))
+
+
 class HEAVYPOLY_Preferences(AddonPreferences):
     bl_idname = __package__
 
@@ -1155,6 +1170,14 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         name="HP Sidebar Tab",
         description="Show the HP tab in the 3D View sidebar (press N)",
         default=True,
+    )
+    mac_q_select_pie: BoolProperty(
+        name="Q Opens Selection Pie (macOS)",
+        description="On a Mac, Q in the 3D View opens the Selection pie, "
+                    "next to Ctrl+Space. Switch off to get Quick Favorites "
+                    "back on Q",
+        default=True,
+        update=_update_mac_q,
     )
 
     def draw(self, context):
@@ -1197,6 +1220,8 @@ class HEAVYPOLY_Preferences(AddonPreferences):
         sub.active = self.save_reminder
         sub.prop(self, "save_reminder_minutes")
         box.prop(self, "enable_hp_tools_panel")
+        if sys.platform == "darwin":
+            box.prop(self, "mac_q_select_pie")
 
         col = layout.column()
         col.scale_y = 2.0

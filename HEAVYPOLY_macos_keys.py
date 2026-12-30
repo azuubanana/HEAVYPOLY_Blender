@@ -266,7 +266,19 @@ def _help_lines(st, japanese):
                  "4. Done"]
         tail = "Switch languages with the Globe (fn) key instead."
         button = "Open Keyboard Settings"
+    if st["ctrl_space"] and _q_opens_pie():
+        # Not a macOS menu name, but it sits in the same block of text.
+        tail = ("Q キーでも Selection パイを開けます。" if japanese
+                else "Until then, Q opens the Selection Pie too.")
     return head, steps, tail, button
+
+
+def _q_opens_pie():
+    try:
+        from . import HEAVYPOLY_HOTKEYS
+        return bool(HEAVYPOLY_HOTKEYS._mac_q_items)
+    except Exception:
+        return False
 
 
 def _draw_help(layout, st):

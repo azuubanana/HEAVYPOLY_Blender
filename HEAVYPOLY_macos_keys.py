@@ -1,6 +1,6 @@
 """macOS takes Ctrl+Space before Blender sees it - tell the user.
 
-With two or more keyboard input sources (English + Japanese, say), macOS
+While its input-source shortcuts are ticked (the default), macOS
 uses Control+Space for "Select the previous input source" and
 Control+Option+Space for "Select next source in Input menu". HEAVYPOLY's
 Selection pie (Ctrl+Space) and Rotate 90 pie (Ctrl+Alt+Space) then never
@@ -138,12 +138,12 @@ def hotkey_uses(symbolic, hotkey_id, modifiers):
 def evaluate(symbolic, hitoolbox):
     """Decide what is blocked from the two preference dicts. Pure function."""
     sources = count_input_sources(hitoolbox)
-    # With a single input source macOS has nothing to switch to and lets
-    # the keys through. Unknown counts as "could be several".
-    several = sources is None or sources >= 2
-    ctrl_space = several and hotkey_uses(symbolic, HOTKEY_PREVIOUS_SOURCE, MOD_CTRL)
-    ctrl_alt_space = several and hotkey_uses(symbolic, HOTKEY_NEXT_SOURCE,
-                                             MOD_CTRL | MOD_OPTION)
+    # The source count is reported only. Azusa removed every source but one
+    # on her Mac (2026-12-30) and Control+Space still did not reach Blender,
+    # so a ticked shortcut is treated as taken whatever the count.
+    ctrl_space = hotkey_uses(symbolic, HOTKEY_PREVIOUS_SOURCE, MOD_CTRL)
+    ctrl_alt_space = hotkey_uses(symbolic, HOTKEY_NEXT_SOURCE,
+                                 MOD_CTRL | MOD_OPTION)
     return {
         "input_sources": sources,
         "ctrl_space": bool(ctrl_space),

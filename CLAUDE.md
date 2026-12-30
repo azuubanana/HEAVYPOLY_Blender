@@ -477,6 +477,15 @@ on the same Mac. Since Release 1.31.34 the add-on warns about it
 `[macOS]` section in the diagnostic report, Japanese text on a Japanese
 Mac) - see *Betas are not necessarily built from master* for the history.
 
+**One input source is enough (2026-12-30).** Azusa removed every input
+source but one on her Mac, left both shortcuts ticked, and Ctrl+Space still
+did not open the pie (「ひとつでもだめだ」) - so this is every Mac with the
+default shortcuts, not only those with Japanese input. Through 1.31.40
+`evaluate()` warned only with two or more sources; on
+`claude/great-albattani-vy8oko` it ignores the count (still printed in the
+diagnostic report). README follows. Not in a beta yet. Whether the HP tab
+warning had disappeared for her with one source was not said.
+
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those
 are different modes. Two entries under the *same* keymap heading are the bug.

@@ -487,7 +487,11 @@ diagnostic report). README follows. Beta 1.31.41 (2026-12-30) = master +
 that branch, built in a cloud session; only `docs/beta` went onto master.
 Azusa on her Mac with 1.31.41 the same day: the red HP tab warning shows
 (「赤い警告が出た」) - she did not say in so many words that the Mac was
-still on one input source at that moment. Not promoted yet.
+still on one input source at that moment. Release 1.31.41 (2026-12-30,
+Azusa: 「1.31.41 を公式リリース」) promoted it via `release/1.31.41`, built
+in a cloud session: the merged tree matched the beta 1.31.41 zip file by
+file except the manifest version, and the release zip differs from the beta
+zip only in the README download link. Master is the single source again.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

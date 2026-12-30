@@ -485,8 +485,9 @@ default shortcuts, not only those with Japanese input. Through 1.31.40
 `claude/great-albattani-vy8oko` it ignores the count (still printed in the
 diagnostic report). README follows. Beta 1.31.41 (2026-12-30) = master +
 that branch, built in a cloud session; only `docs/beta` went onto master.
-Not run on a Mac yet. Whether the HP tab
-warning had disappeared for her with one source was not said.
+Azusa on her Mac with 1.31.41 the same day: the red HP tab warning shows
+(「赤い警告が出た」) - she did not say in so many words that the Mac was
+still on one input source at that moment. Not promoted yet.
 
 **How to diagnose:** Preferences > Keymap, `Key-Binding` tab, type the chord.
 Entries under *different* keymaps (Mesh vs Sculpt vs 3D View) are fine — those

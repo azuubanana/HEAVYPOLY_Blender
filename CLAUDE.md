@@ -243,7 +243,11 @@ on a Mac) removes it live. The macOS warning text mentions Q while the
 binding exists. Checked on Windows 5.2.6 with `IS_MAC` forced: Q opens the
 pie in Edit Mode, the preference removes and restores the item, a second
 `register()` leaves one copy; unforced, Q is still Quick Favorites.
-**Not run on a Mac yet.** This is the first piece of the on-hold macOS
+Azusa on her Mac with 1.31.37 (2026-12-30): Q opens the pie, unticking the
+preference brings Quick Favorites back, and typing Q in text fields works
+(「うまくいった！！」). Which macOS user (Karabiner or the stock one) was not
+said; plain Q is not remapped by her Karabiner either way. Not promoted
+yet. This is the first piece of the on-hold macOS
 keymap adaptation, started with Azusa, not solo.
 
 ### Two maintainers, two Claude Code setups (December 2026)
